@@ -594,4 +594,28 @@ export const fakerGeneratorsDynamic: {
     faker.string.ulid(options as Parameters<typeof faker.string.ulid>[0]),
   "fake.string.uuid": (options) =>
     faker.string.uuid(options as Parameters<typeof faker.string.uuid>[0]),
+  "fake.word.adjective": (options) =>
+    faker.word.adjective(options as Parameters<typeof faker.word.adjective>[0]),
+  "fake.word.adverb": (options) =>
+    faker.word.adverb(options as Parameters<typeof faker.word.adverb>[0]),
+  "fake.word.conjunction": (options) =>
+    faker.word.conjunction(
+      options as Parameters<typeof faker.word.conjunction>[0],
+    ),
+  "fake.word.interjection": (options) =>
+    faker.word.interjection(
+      options as Parameters<typeof faker.word.interjection>[0],
+    ),
+  "fake.word.noun": (options) =>
+    faker.word.noun(options as Parameters<typeof faker.word.noun>[0]),
+  "fake.word.preposition": (options) =>
+    faker.word.preposition(
+      options as Parameters<typeof faker.word.preposition>[0],
+    ),
+  "fake.word.sample": (options) =>
+    faker.word.sample(options as Parameters<typeof faker.word.sample>[0]),
+  "fake.word.verb": (options) =>
+    faker.word.verb(options as Parameters<typeof faker.word.verb>[0]),
+  "fake.word.words": (options) =>
+    faker.word.words(options as Parameters<typeof faker.word.words>[0]),
 };

@@ -2159,6 +2159,78 @@ describe("transpiler", () => {
         transpile({ fake: "fake.string.uuid", options: { version: 4 } }),
       ).toBe(MOCK_FAKER_VALUES["fake.string.uuid"]);
     });
+
+    it("transpiles a dynamic word.adjective with options", () => {
+      expect(
+        transpile({
+          fake: "fake.word.adjective",
+          options: { length: { min: 3, max: 8 }, strategy: "closest" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.adjective"]);
+    });
+
+    it("transpiles a dynamic word.adverb with a bare length", () => {
+      expect(transpile({ fake: "fake.word.adverb", options: 5 })).toBe(
+        MOCK_FAKER_VALUES["fake.word.adverb"],
+      );
+    });
+
+    it("transpiles a dynamic word.conjunction with options", () => {
+      expect(
+        transpile({
+          fake: "fake.word.conjunction",
+          options: { strategy: "longest" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.conjunction"]);
+    });
+
+    it("transpiles a dynamic word.interjection with options", () => {
+      expect(
+        transpile({
+          fake: "fake.word.interjection",
+          options: { length: 6 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.interjection"]);
+    });
+
+    it("transpiles a dynamic word.noun with a bare length", () => {
+      expect(transpile({ fake: "fake.word.noun", options: 7 })).toBe(
+        MOCK_FAKER_VALUES["fake.word.noun"],
+      );
+    });
+
+    it("transpiles a dynamic word.preposition with options", () => {
+      expect(
+        transpile({
+          fake: "fake.word.preposition",
+          options: { strategy: "shortest" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.preposition"]);
+    });
+
+    it("transpiles a dynamic word.sample with options", () => {
+      expect(
+        transpile({
+          fake: "fake.word.sample",
+          options: { strategy: "any-length" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.sample"]);
+    });
+
+    it("transpiles a dynamic word.verb with a bare length", () => {
+      expect(transpile({ fake: "fake.word.verb", options: 4 })).toBe(
+        MOCK_FAKER_VALUES["fake.word.verb"],
+      );
+    });
+
+    it("transpiles a dynamic word.words with a count", () => {
+      expect(
+        transpile({
+          fake: "fake.word.words",
+          options: { count: { min: 3, max: 5 } },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.words"]);
+    });
   });
 
   describe("objects", () => {

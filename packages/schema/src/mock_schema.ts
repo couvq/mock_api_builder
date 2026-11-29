@@ -884,6 +884,27 @@ const StringUlidOptions = z.object({ refDate: DateInput.optional() }).strict();
 // fake.string.uuid(options) — faker only accepts version 4.
 const StringUuidOptions = z.object({ version: z.literal(4) }).strict();
 
+// word methods — https://fakerjs.dev/api/word.html
+// The single-word methods share { length, strategy } (as lorem.word); a bare
+// number is treated as the length.
+const WordOptions = z.union([
+  z.number().int().positive(),
+  z
+    .object({
+      length: CountOrRange.optional(),
+      strategy: z
+        .enum(["fail", "closest", "shortest", "longest", "any-length"])
+        .optional(),
+    })
+    .strict(),
+]);
+
+// fake.word.words(options) — a bare count, or { count }.
+const WordWordsOptions = z.union([
+  z.number().int().positive(),
+  z.object({ count: CountOrRange.optional() }).strict(),
+]);
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -1252,6 +1273,42 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.string.uuid"),
     options: StringUuidOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.word.adjective"),
+    options: WordOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.word.adverb"),
+    options: WordOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.word.conjunction"),
+    options: WordOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.word.interjection"),
+    options: WordOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.word.noun"),
+    options: WordOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.word.preposition"),
+    options: WordOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.word.sample"),
+    options: WordOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.word.verb"),
+    options: WordOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.word.words"),
+    options: WordWordsOptions,
   }),
 ]);
 
