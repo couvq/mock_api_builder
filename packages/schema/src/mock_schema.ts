@@ -357,6 +357,38 @@ const ColorRgbOptions = z
   })
   .strict();
 
+// fake.commerce.price(options) — https://fakerjs.dev/api/commerce.html#price
+const CommercePriceOptions = z
+  .object({
+    // Lower/upper price bounds (faker defaults 1 / 1000).
+    min: z.number().nonnegative().optional(),
+    max: z.number().nonnegative().optional(),
+    // Decimal places (faker default 2).
+    dec: z.number().int().nonnegative().optional(),
+    // Currency symbol prepended to the price (faker default "").
+    symbol: z.string().optional(),
+  })
+  .strict();
+
+// fake.commerce.isbn(options) — https://fakerjs.dev/api/commerce.html#isbn
+// (faker also accepts a bare 10 | 13; we take the object form for consistency.)
+const CommerceIsbnOptions = z
+  .object({
+    // ISBN variant to generate (faker default 13).
+    variant: z.union([z.literal(10), z.literal(13)]).optional(),
+    // Separator between ISBN groups (faker default "-").
+    separator: z.string().optional(),
+  })
+  .strict();
+
+// fake.commerce.upc(options) — https://fakerjs.dev/api/commerce.html#upc
+const CommerceUpcOptions = z
+  .object({
+    // Prefix the UPC must start with (faker default "").
+    prefix: z.string().optional(),
+  })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -397,6 +429,18 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.color.rgb"),
     options: ColorRgbOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.commerce.price"),
+    options: CommercePriceOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.commerce.isbn"),
+    options: CommerceIsbnOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.commerce.upc"),
+    options: CommerceUpcOptions,
   }),
 ]);
 

@@ -1461,6 +1461,30 @@ describe("transpiler", () => {
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.color.rgb"]);
     });
+
+    it("transpiles a dynamic commerce.price with options", () => {
+      expect(
+        transpile({
+          fake: "fake.commerce.price",
+          options: { min: 10, max: 100, dec: 2, symbol: "$" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.commerce.price"]);
+    });
+
+    it("transpiles a dynamic commerce.isbn with options", () => {
+      expect(
+        transpile({
+          fake: "fake.commerce.isbn",
+          options: { variant: 13, separator: "-" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.commerce.isbn"]);
+    });
+
+    it("transpiles a dynamic commerce.upc with options", () => {
+      expect(
+        transpile({ fake: "fake.commerce.upc", options: { prefix: "00" } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.commerce.upc"]);
+    });
   });
 
   describe("objects", () => {

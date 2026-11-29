@@ -344,4 +344,10 @@ export const fakerGeneratorsDynamic: {
     faker.color.lch(options as Parameters<typeof faker.color.lch>[0]),
   "fake.color.rgb": (options) =>
     faker.color.rgb(options as Parameters<typeof faker.color.rgb>[0]),
+  "fake.commerce.price": (options) =>
+    faker.commerce.price(options as Parameters<typeof faker.commerce.price>[0]),
+  "fake.commerce.isbn": (options) =>
+    faker.commerce.isbn(options as Parameters<typeof faker.commerce.isbn>[0]),
+  "fake.commerce.upc": (options) =>
+    faker.commerce.upc(options as Parameters<typeof faker.commerce.upc>[0]),
 };
