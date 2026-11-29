@@ -1410,6 +1410,57 @@ describe("transpiler", () => {
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.airline.seat"]);
     });
+
+    it("transpiles a dynamic color.cmyk with options", () => {
+      expect(
+        transpile({ fake: "fake.color.cmyk", options: { format: "css" } }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.color.cmyk"]);
+    });
+
+    it("transpiles a dynamic color.colorByCSSColorSpace with options", () => {
+      expect(
+        transpile({
+          fake: "fake.color.colorByCSSColorSpace",
+          options: { format: "decimal", space: "display-p3" },
+        }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.color.colorByCSSColorSpace"]);
+    });
+
+    it("transpiles a dynamic color.hsl with options", () => {
+      expect(
+        transpile({
+          fake: "fake.color.hsl",
+          options: { format: "css", includeAlpha: true },
+        }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.color.hsl"]);
+    });
+
+    it("transpiles a dynamic color.hwb with options", () => {
+      expect(
+        transpile({ fake: "fake.color.hwb", options: { format: "binary" } }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.color.hwb"]);
+    });
+
+    it("transpiles a dynamic color.lab with options", () => {
+      expect(
+        transpile({ fake: "fake.color.lab", options: { format: "decimal" } }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.color.lab"]);
+    });
+
+    it("transpiles a dynamic color.lch with options", () => {
+      expect(transpile({ fake: "fake.color.lch", options: {} })).toEqual(
+        MOCK_FAKER_VALUES["fake.color.lch"],
+      );
+    });
+
+    it("transpiles a dynamic color.rgb with options", () => {
+      expect(
+        transpile({
+          fake: "fake.color.rgb",
+          options: { prefix: "#", casing: "lower", format: "hex" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.color.rgb"]);
+    });
   });
 
   describe("objects", () => {

@@ -328,4 +328,20 @@ export const fakerGeneratorsDynamic: {
     ),
   "fake.airline.seat": (options) =>
     faker.airline.seat(options as Parameters<typeof faker.airline.seat>[0]),
+  "fake.color.cmyk": (options) =>
+    faker.color.cmyk(options as Parameters<typeof faker.color.cmyk>[0]),
+  "fake.color.colorByCSSColorSpace": (options) =>
+    faker.color.colorByCSSColorSpace(
+      options as Parameters<typeof faker.color.colorByCSSColorSpace>[0],
+    ),
+  "fake.color.hsl": (options) =>
+    faker.color.hsl(options as Parameters<typeof faker.color.hsl>[0]),
+  "fake.color.hwb": (options) =>
+    faker.color.hwb(options as Parameters<typeof faker.color.hwb>[0]),
+  "fake.color.lab": (options) =>
+    faker.color.lab(options as Parameters<typeof faker.color.lab>[0]),
+  "fake.color.lch": (options) =>
+    faker.color.lch(options as Parameters<typeof faker.color.lch>[0]),
+  "fake.color.rgb": (options) =>
+    faker.color.rgb(options as Parameters<typeof faker.color.rgb>[0]),
 };

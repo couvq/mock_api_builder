@@ -315,6 +315,48 @@ const AirlineSeatOptions = z
   })
   .strict();
 
+// color method options — https://fakerjs.dev/api/color.html
+// Output format of a color (faker default "decimal", which returns number[]).
+const ColorFormat = z.enum(["css", "binary", "decimal"]);
+
+// cmyk / hwb / lab / lch all take only a `format`.
+const ColorFormatOnlyOptions = z
+  .object({ format: ColorFormat.optional() })
+  .strict();
+
+// fake.color.colorByCSSColorSpace(options) — adds a CSS color space.
+const ColorByCSSColorSpaceOptions = z
+  .object({
+    format: ColorFormat.optional(),
+    // CSS color space to generate for (faker default "sRGB").
+    space: z
+      .enum(["sRGB", "display-p3", "rec2020", "a98-rgb", "prophoto-rgb"])
+      .optional(),
+  })
+  .strict();
+
+// fake.color.hsl(options) — format plus an optional alpha channel.
+const ColorHslOptions = z
+  .object({
+    format: ColorFormat.optional(),
+    // Include an alpha channel (faker default false).
+    includeAlpha: z.boolean().optional(),
+  })
+  .strict();
+
+// fake.color.rgb(options) — hex-capable format plus prefix/casing/alpha.
+const ColorRgbOptions = z
+  .object({
+    // Prefix for a hex color (faker default "#").
+    prefix: z.string().optional(),
+    // Casing of a hex color (faker default "lower").
+    casing: z.enum(["upper", "lower", "mixed"]).optional(),
+    // rgb also accepts "hex" (faker default "hex").
+    format: z.enum(["hex", "css", "binary", "decimal"]).optional(),
+    includeAlpha: z.boolean().optional(),
+  })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -327,6 +369,34 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.seat"),
     options: AirlineSeatOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.color.cmyk"),
+    options: ColorFormatOnlyOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.color.colorByCSSColorSpace"),
+    options: ColorByCSSColorSpaceOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.color.hsl"),
+    options: ColorHslOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.color.hwb"),
+    options: ColorFormatOnlyOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.color.lab"),
+    options: ColorFormatOnlyOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.color.lch"),
+    options: ColorFormatOnlyOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.color.rgb"),
+    options: ColorRgbOptions,
   }),
 ]);
 
