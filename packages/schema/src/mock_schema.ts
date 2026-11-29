@@ -495,6 +495,28 @@ const FinanceIbanOptions = z
   })
   .strict();
 
+// git methods — https://fakerjs.dev/api/git.html
+// commitDate: a commit date string relative to a reference date.
+const GitCommitDateOptions = z
+  .object({ refDate: DateInput.optional() })
+  .strict();
+
+// commitEntry: a full `git log` entry.
+const GitCommitEntryOptions = z
+  .object({
+    // Include a merge-commit message line (faker default: random).
+    merge: z.boolean().optional(),
+    // Line ending of the entry (faker default "CRLF").
+    eol: z.enum(["LF", "CRLF"]).optional(),
+    refDate: DateInput.optional(),
+  })
+  .strict();
+
+// commitSha: a commit hash of the given length (faker default 40).
+const GitCommitShaOptions = z
+  .object({ length: z.number().int().positive().optional() })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -619,6 +641,18 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.finance.pin"),
     options: FinanceLengthOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.git.commitDate"),
+    options: GitCommitDateOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.git.commitEntry"),
+    options: GitCommitEntryOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.git.commitSha"),
+    options: GitCommitShaOptions,
   }),
 ]);
 

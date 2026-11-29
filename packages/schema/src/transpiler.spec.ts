@@ -1639,6 +1639,30 @@ describe("transpiler", () => {
         transpile({ fake: "fake.finance.pin", options: { length: 6 } }),
       ).toBe(MOCK_FAKER_VALUES["fake.finance.pin"]);
     });
+
+    it("transpiles a dynamic git.commitDate with options", () => {
+      expect(
+        transpile({
+          fake: "fake.git.commitDate",
+          options: { refDate: "2022-11-07T00:00:00.000Z" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.git.commitDate"]);
+    });
+
+    it("transpiles a dynamic git.commitEntry with options", () => {
+      expect(
+        transpile({
+          fake: "fake.git.commitEntry",
+          options: { merge: false, eol: "LF" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.git.commitEntry"]);
+    });
+
+    it("transpiles a dynamic git.commitSha with options", () => {
+      expect(
+        transpile({ fake: "fake.git.commitSha", options: { length: 7 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.git.commitSha"]);
+    });
   });
 
   describe("objects", () => {

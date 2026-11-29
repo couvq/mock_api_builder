@@ -413,4 +413,12 @@ export const fakerGeneratorsDynamic: {
     faker.finance.iban(options as Parameters<typeof faker.finance.iban>[0]),
   "fake.finance.pin": (options) =>
     faker.finance.pin(options as Parameters<typeof faker.finance.pin>[0]),
+  "fake.git.commitDate": (options) =>
+    faker.git.commitDate(options as Parameters<typeof faker.git.commitDate>[0]),
+  "fake.git.commitEntry": (options) =>
+    faker.git.commitEntry(
+      options as Parameters<typeof faker.git.commitEntry>[0],
+    ),
+  "fake.git.commitSha": (options) =>
+    faker.git.commitSha(options as Parameters<typeof faker.git.commitSha>[0]),
 };
