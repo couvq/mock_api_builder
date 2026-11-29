@@ -11,6 +11,7 @@ export type Unit = ReturnType<typeof faker.science.unit>;
 // Every value a faker generator can produce; shared by the flat and dynamic maps.
 export type FakerGeneratedValue =
   | string
+  | string[]
   | Airline
   | Airplane
   | Airport
@@ -354,4 +355,42 @@ export const fakerGeneratorsDynamic: {
     faker.datatype.boolean(
       options as Parameters<typeof faker.datatype.boolean>[0],
     ),
+  // date generators return ISO strings (Date.toISOString), matching the flat
+  // date types; month/weekday return a name string; betweens returns an array.
+  "fake.date.anytime": (options) =>
+    faker.date
+      .anytime(options as Parameters<typeof faker.date.anytime>[0])
+      .toISOString(),
+  "fake.date.between": (options) =>
+    faker.date
+      .between(options as Parameters<typeof faker.date.between>[0])
+      .toISOString(),
+  "fake.date.betweens": (options) =>
+    faker.date
+      .betweens(options as Parameters<typeof faker.date.betweens>[0])
+      .map((date) => date.toISOString()),
+  "fake.date.birthdate": (options) =>
+    faker.date
+      .birthdate(options as Parameters<typeof faker.date.birthdate>[0])
+      .toISOString(),
+  "fake.date.future": (options) =>
+    faker.date
+      .future(options as Parameters<typeof faker.date.future>[0])
+      .toISOString(),
+  "fake.date.month": (options) =>
+    faker.date.month(options as Parameters<typeof faker.date.month>[0]),
+  "fake.date.past": (options) =>
+    faker.date
+      .past(options as Parameters<typeof faker.date.past>[0])
+      .toISOString(),
+  "fake.date.recent": (options) =>
+    faker.date
+      .recent(options as Parameters<typeof faker.date.recent>[0])
+      .toISOString(),
+  "fake.date.soon": (options) =>
+    faker.date
+      .soon(options as Parameters<typeof faker.date.soon>[0])
+      .toISOString(),
+  "fake.date.weekday": (options) =>
+    faker.date.weekday(options as Parameters<typeof faker.date.weekday>[0]),
 };

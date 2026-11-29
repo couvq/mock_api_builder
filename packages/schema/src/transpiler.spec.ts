@@ -443,6 +443,10 @@ vi.mock("@faker-js/faker", () => {
         anytime: () =>
           new Date(MOCK_FAKER_VALUES["fake.date.anytime"] as string),
         between: () => new Date(MOCK_FAKER_VALUES["fake.date.today"] as string),
+        betweens: () => [
+          new Date(MOCK_FAKER_VALUES["fake.date.past"] as string),
+          new Date(MOCK_FAKER_VALUES["fake.date.future"] as string),
+        ],
         birthdate: () =>
           new Date(MOCK_FAKER_VALUES["fake.date.birthdate"] as string),
         future: () => new Date(MOCK_FAKER_VALUES["fake.date.future"] as string),
@@ -1493,6 +1497,81 @@ describe("transpiler", () => {
           options: { probability: 0.7 },
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.datatype.boolean"]);
+    });
+
+    it("transpiles a dynamic date.anytime with options", () => {
+      expect(
+        transpile({
+          fake: "fake.date.anytime",
+          options: { refDate: "2022-01-01T00:00:00.000Z" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.anytime"]);
+    });
+
+    it("transpiles a dynamic date.between with required from/to", () => {
+      expect(
+        transpile({
+          fake: "fake.date.between",
+          options: { from: "2022-01-01", to: "2022-12-31" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.today"]);
+    });
+
+    it("transpiles a dynamic date.betweens into an array of ISO strings", () => {
+      expect(
+        transpile({
+          fake: "fake.date.betweens",
+          options: { from: "2022-01-01", to: "2022-12-31", count: 2 },
+        }),
+      ).toEqual([
+        MOCK_FAKER_VALUES["fake.date.past"],
+        MOCK_FAKER_VALUES["fake.date.future"],
+      ]);
+    });
+
+    it("transpiles a dynamic date.birthdate with mode/min/max", () => {
+      expect(
+        transpile({
+          fake: "fake.date.birthdate",
+          options: { mode: "age", min: 18, max: 65 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.birthdate"]);
+    });
+
+    it("transpiles a dynamic date.future with options", () => {
+      expect(
+        transpile({ fake: "fake.date.future", options: { years: 5 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.future"]);
+    });
+
+    it("transpiles a dynamic date.month with options", () => {
+      expect(
+        transpile({ fake: "fake.date.month", options: { abbreviated: true } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.month"]);
+    });
+
+    it("transpiles a dynamic date.past with options", () => {
+      expect(
+        transpile({ fake: "fake.date.past", options: { years: 10 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.past"]);
+    });
+
+    it("transpiles a dynamic date.recent with options", () => {
+      expect(
+        transpile({ fake: "fake.date.recent", options: { days: 7 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.recent"]);
+    });
+
+    it("transpiles a dynamic date.soon with options", () => {
+      expect(transpile({ fake: "fake.date.soon", options: { days: 3 } })).toBe(
+        MOCK_FAKER_VALUES["fake.date.soon"],
+      );
+    });
+
+    it("transpiles a dynamic date.weekday with options", () => {
+      expect(
+        transpile({ fake: "fake.date.weekday", options: { context: true } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.weekday"]);
     });
   });
 

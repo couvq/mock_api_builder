@@ -398,6 +398,55 @@ const DatatypeBooleanOptions = z
   })
   .strict();
 
+// date methods — https://fakerjs.dev/api/date.html (timeZone omitted: no options)
+// A reference/boundary date: an ISO string or epoch ms. (faker also accepts a
+// Date object, which isn't JSON-representable, so it's excluded here.)
+const DateInput = z.union([z.string(), z.number()]);
+
+// anytime, and the base form of birthdate: just a reference date.
+const DateRefDateOptions = z.object({ refDate: DateInput.optional() }).strict();
+
+// between: a date within an (inclusive) range — from/to are required.
+const DateBetweenOptions = z
+  .object({ from: DateInput, to: DateInput })
+  .strict();
+
+// betweens: `count` dates within a range (faker count default 3).
+const DateBetweensOptions = z
+  .object({ from: DateInput, to: DateInput, count: CountOrRange.optional() })
+  .strict();
+
+// birthdate: either just a refDate, or an age/year range (mode + min + max).
+const DateBirthdateOptions = z.union([
+  DateRefDateOptions,
+  z
+    .object({
+      mode: z.enum(["age", "year"]),
+      min: z.number().int(),
+      max: z.number().int(),
+      refDate: DateInput.optional(),
+    })
+    .strict(),
+]);
+
+// future / past: a number of years before/after the reference date.
+const DateYearsOptions = z
+  .object({ years: CountOrRange.optional(), refDate: DateInput.optional() })
+  .strict();
+
+// recent / soon: a number of days before/after the reference date.
+const DateDaysOptions = z
+  .object({ days: CountOrRange.optional(), refDate: DateInput.optional() })
+  .strict();
+
+// month / weekday: return a name string, optionally abbreviated/context form.
+const DateNameOptions = z
+  .object({
+    abbreviated: z.boolean().optional(),
+    context: z.boolean().optional(),
+  })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -454,6 +503,46 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.datatype.boolean"),
     options: DatatypeBooleanOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.date.anytime"),
+    options: DateRefDateOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.date.between"),
+    options: DateBetweenOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.date.betweens"),
+    options: DateBetweensOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.date.birthdate"),
+    options: DateBirthdateOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.date.future"),
+    options: DateYearsOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.date.month"),
+    options: DateNameOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.date.past"),
+    options: DateYearsOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.date.recent"),
+    options: DateDaysOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.date.soon"),
+    options: DateDaysOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.date.weekday"),
+    options: DateNameOptions,
   }),
 ]);
 
