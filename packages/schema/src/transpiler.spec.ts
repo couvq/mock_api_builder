@@ -1795,6 +1795,96 @@ describe("transpiler", () => {
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.internet.username"]);
     });
+
+    it("transpiles a dynamic location.cardinalDirection with options", () => {
+      expect(
+        transpile({
+          fake: "fake.location.cardinalDirection",
+          options: { abbreviated: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.cardinalDirection"]);
+    });
+
+    it("transpiles a dynamic location.countryCode with options", () => {
+      expect(
+        transpile({
+          fake: "fake.location.countryCode",
+          options: { variant: "alpha-3" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.countryCode"]);
+    });
+
+    it("transpiles a dynamic location.direction with options", () => {
+      expect(
+        transpile({
+          fake: "fake.location.direction",
+          options: { abbreviated: false },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.direction"]);
+    });
+
+    it("transpiles a dynamic location.latitude with options", () => {
+      expect(
+        transpile({
+          fake: "fake.location.latitude",
+          options: { min: -45, max: 45, precision: 4 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.latitude"]);
+    });
+
+    it("transpiles a dynamic location.longitude with options", () => {
+      expect(
+        transpile({
+          fake: "fake.location.longitude",
+          options: { min: -90, max: 90, precision: 4 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.longitude"]);
+    });
+
+    it("transpiles a dynamic location.nearbyGPSCoordinate with options", () => {
+      expect(
+        transpile({
+          fake: "fake.location.nearbyGPSCoordinate",
+          options: { origin: [40, -70], radius: 5, isMetric: true },
+        }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.location.nearbyGPSCoordinate"]);
+    });
+
+    it("transpiles a dynamic location.ordinalDirection with options", () => {
+      expect(
+        transpile({
+          fake: "fake.location.ordinalDirection",
+          options: { abbreviated: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.ordinalDirection"]);
+    });
+
+    it("transpiles a dynamic location.state with options", () => {
+      expect(
+        transpile({
+          fake: "fake.location.state",
+          options: { abbreviated: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.state"]);
+    });
+
+    it("transpiles a dynamic location.streetAddress with options", () => {
+      expect(
+        transpile({
+          fake: "fake.location.streetAddress",
+          options: { useFullAddress: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.streetAddress"]);
+    });
+
+    it("transpiles a dynamic location.zipCode with options", () => {
+      expect(
+        transpile({
+          fake: "fake.location.zipCode",
+          options: { state: "CA", format: "#####" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.zipCode"]);
+    });
   });
 
   describe("objects", () => {

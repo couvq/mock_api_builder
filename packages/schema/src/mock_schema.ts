@@ -694,6 +694,51 @@ const InternetUrlOptions = z
   })
   .strict();
 
+// location methods — https://fakerjs.dev/api/location.html
+// cardinalDirection / direction / ordinalDirection / state: full or abbreviated.
+const LocationAbbreviatedOptions = z
+  .object({ abbreviated: z.boolean().optional() })
+  .strict();
+
+// fake.location.countryCode(options) — ISO country-code variant.
+const LocationCountryCodeOptions = z
+  .object({ variant: z.enum(["alpha-2", "alpha-3", "numeric"]).optional() })
+  .strict();
+
+// latitude / longitude: a bounded coordinate (returns a number).
+const LocationCoordinateOptions = z
+  .object({
+    min: z.number().optional(),
+    max: z.number().optional(),
+    // Decimal places (faker default 4).
+    precision: z.number().int().nonnegative().optional(),
+  })
+  .strict();
+
+// fake.location.nearbyGPSCoordinate(options) — returns [latitude, longitude].
+const LocationNearbyGpsOptions = z
+  .object({
+    origin: z.tuple([z.number(), z.number()]).optional(),
+    // Distance from the origin (faker default 10).
+    radius: z.number().nonnegative().optional(),
+    // Interpret radius as km rather than miles (faker default false).
+    isMetric: z.boolean().optional(),
+  })
+  .strict();
+
+// fake.location.streetAddress(options) — include a secondary address line.
+const LocationStreetAddressOptions = z
+  .object({ useFullAddress: z.boolean().optional() })
+  .strict();
+
+// fake.location.zipCode(options) — constrain to a state or a format pattern.
+const LocationZipCodeOptions = z
+  .object({
+    state: z.string().optional(),
+    format: z.string().optional(),
+  })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -890,6 +935,46 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.internet.username"),
     options: InternetNameOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.location.cardinalDirection"),
+    options: LocationAbbreviatedOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.location.countryCode"),
+    options: LocationCountryCodeOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.location.direction"),
+    options: LocationAbbreviatedOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.location.latitude"),
+    options: LocationCoordinateOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.location.longitude"),
+    options: LocationCoordinateOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.location.nearbyGPSCoordinate"),
+    options: LocationNearbyGpsOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.location.ordinalDirection"),
+    options: LocationAbbreviatedOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.location.state"),
+    options: LocationAbbreviatedOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.location.streetAddress"),
+    options: LocationStreetAddressOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.location.zipCode"),
+    options: LocationZipCodeOptions,
   }),
 ]);
 

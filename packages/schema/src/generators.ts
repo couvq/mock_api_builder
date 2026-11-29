@@ -465,4 +465,42 @@ export const fakerGeneratorsDynamic: {
     faker.internet.username(
       options as Parameters<typeof faker.internet.username>[0],
     ),
+  "fake.location.cardinalDirection": (options) =>
+    faker.location.cardinalDirection(
+      options as Parameters<typeof faker.location.cardinalDirection>[0],
+    ),
+  "fake.location.countryCode": (options) =>
+    faker.location.countryCode(
+      options as Parameters<typeof faker.location.countryCode>[0],
+    ),
+  "fake.location.direction": (options) =>
+    faker.location.direction(
+      options as Parameters<typeof faker.location.direction>[0],
+    ),
+  "fake.location.latitude": (options) =>
+    faker.location.latitude(
+      options as Parameters<typeof faker.location.latitude>[0],
+    ),
+  "fake.location.longitude": (options) =>
+    faker.location.longitude(
+      options as Parameters<typeof faker.location.longitude>[0],
+    ),
+  "fake.location.nearbyGPSCoordinate": (options) =>
+    faker.location.nearbyGPSCoordinate(
+      options as Parameters<typeof faker.location.nearbyGPSCoordinate>[0],
+    ),
+  "fake.location.ordinalDirection": (options) =>
+    faker.location.ordinalDirection(
+      options as Parameters<typeof faker.location.ordinalDirection>[0],
+    ),
+  "fake.location.state": (options) =>
+    faker.location.state(options as Parameters<typeof faker.location.state>[0]),
+  "fake.location.streetAddress": (options) =>
+    faker.location.streetAddress(
+      options as Parameters<typeof faker.location.streetAddress>[0],
+    ),
+  "fake.location.zipCode": (options) =>
+    faker.location.zipCode(
+      options as Parameters<typeof faker.location.zipCode>[0],
+    ),
 };
