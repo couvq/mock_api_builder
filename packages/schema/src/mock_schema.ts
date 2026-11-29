@@ -799,6 +799,24 @@ const NumberFloatOptions = z.union([
     .strict(),
 ]);
 
+// person methods — https://fakerjs.dev/api/person.html
+// firstName / lastName / middleName / prefix take a bare sex (faker's SexType).
+const PersonSexType = z.enum(["female", "generic", "male"]);
+
+// fake.person.fullName(options)
+const PersonFullNameOptions = z
+  .object({
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+    sex: PersonSexType.optional(),
+  })
+  .strict();
+
+// fake.person.sexType(options) — dynamic-only (no flat form).
+const PersonSexTypeOptions = z
+  .object({ includeGeneric: z.boolean().optional() })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -1091,6 +1109,30 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.number.romanNumeral"),
     options: NumberRadixOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.person.firstName"),
+    options: PersonSexType,
+  }),
+  z.object({
+    fake: z.literal("fake.person.fullName"),
+    options: PersonFullNameOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.person.lastName"),
+    options: PersonSexType,
+  }),
+  z.object({
+    fake: z.literal("fake.person.middleName"),
+    options: PersonSexType,
+  }),
+  z.object({
+    fake: z.literal("fake.person.prefix"),
+    options: PersonSexType,
+  }),
+  z.object({
+    fake: z.literal("fake.person.sexType"),
+    options: PersonSexTypeOptions,
   }),
 ]);
 

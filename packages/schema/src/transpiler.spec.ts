@@ -337,6 +337,8 @@ vi.mock("@faker-js/faker", () => {
         middleName: () => MOCK_FAKER_VALUES["fake.person.middleName"],
         prefix: () => MOCK_FAKER_VALUES["fake.person.prefix"],
         sex: () => MOCK_FAKER_VALUES["fake.person.sex"],
+        // sexType has no flat form; reuse the sex value for the dynamic test.
+        sexType: () => MOCK_FAKER_VALUES["fake.person.sex"],
         suffix: () => MOCK_FAKER_VALUES["fake.person.suffix"],
         zodiacSign: () => MOCK_FAKER_VALUES["fake.person.zodiacSign"],
       },
@@ -2007,6 +2009,48 @@ describe("transpiler", () => {
           options: { min: 1, max: 1000 },
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.number.romanNumeral"]);
+    });
+
+    it("transpiles a dynamic person.firstName with a sex", () => {
+      expect(
+        transpile({ fake: "fake.person.firstName", options: "female" }),
+      ).toBe(MOCK_FAKER_VALUES["fake.person.firstName"]);
+    });
+
+    it("transpiles a dynamic person.fullName with options", () => {
+      expect(
+        transpile({
+          fake: "fake.person.fullName",
+          options: { firstName: "Ada", sex: "female" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.person.fullName"]);
+    });
+
+    it("transpiles a dynamic person.lastName with a sex", () => {
+      expect(transpile({ fake: "fake.person.lastName", options: "male" })).toBe(
+        MOCK_FAKER_VALUES["fake.person.lastName"],
+      );
+    });
+
+    it("transpiles a dynamic person.middleName with a sex", () => {
+      expect(
+        transpile({ fake: "fake.person.middleName", options: "generic" }),
+      ).toBe(MOCK_FAKER_VALUES["fake.person.middleName"]);
+    });
+
+    it("transpiles a dynamic person.prefix with a sex", () => {
+      expect(transpile({ fake: "fake.person.prefix", options: "female" })).toBe(
+        MOCK_FAKER_VALUES["fake.person.prefix"],
+      );
+    });
+
+    it("transpiles a dynamic person.sexType with options", () => {
+      expect(
+        transpile({
+          fake: "fake.person.sexType",
+          options: { includeGeneric: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.person.sex"]);
     });
   });
 

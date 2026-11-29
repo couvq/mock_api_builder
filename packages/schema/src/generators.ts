@@ -541,4 +541,24 @@ export const fakerGeneratorsDynamic: {
     faker.number.romanNumeral(
       options as Parameters<typeof faker.number.romanNumeral>[0],
     ),
+  "fake.person.firstName": (options) =>
+    faker.person.firstName(
+      options as Parameters<typeof faker.person.firstName>[0],
+    ),
+  "fake.person.fullName": (options) =>
+    faker.person.fullName(
+      options as Parameters<typeof faker.person.fullName>[0],
+    ),
+  "fake.person.lastName": (options) =>
+    faker.person.lastName(
+      options as Parameters<typeof faker.person.lastName>[0],
+    ),
+  "fake.person.middleName": (options) =>
+    faker.person.middleName(
+      options as Parameters<typeof faker.person.middleName>[0],
+    ),
+  "fake.person.prefix": (options) =>
+    faker.person.prefix(options as Parameters<typeof faker.person.prefix>[0]),
+  "fake.person.sexType": (options) =>
+    faker.person.sexType(options as Parameters<typeof faker.person.sexType>[0]),
 };
