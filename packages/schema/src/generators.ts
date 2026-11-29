@@ -527,4 +527,18 @@ export const fakerGeneratorsDynamic: {
     faker.lorem.word(options as Parameters<typeof faker.lorem.word>[0]),
   "fake.lorem.words": (options) =>
     faker.lorem.words(options as Parameters<typeof faker.lorem.words>[0]),
+  "fake.number.binary": (options) =>
+    faker.number.binary(options as Parameters<typeof faker.number.binary>[0]),
+  "fake.number.float": (options) =>
+    faker.number.float(options as Parameters<typeof faker.number.float>[0]),
+  "fake.number.hex": (options) =>
+    faker.number.hex(options as Parameters<typeof faker.number.hex>[0]),
+  "fake.number.int": (options) =>
+    faker.number.int(options as Parameters<typeof faker.number.int>[0]),
+  "fake.number.octal": (options) =>
+    faker.number.octal(options as Parameters<typeof faker.number.octal>[0]),
+  "fake.number.romanNumeral": (options) =>
+    faker.number.romanNumeral(
+      options as Parameters<typeof faker.number.romanNumeral>[0],
+    ),
 };

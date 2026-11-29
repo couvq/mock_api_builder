@@ -764,6 +764,41 @@ const LoremWordOptions = z.union([
     .strict(),
 ]);
 
+// number methods — https://fakerjs.dev/api/number.html
+// A bare number is treated by faker as the max. bigInt is intentionally excluded
+// (its value can't be represented in JSON).
+
+// binary / octal / hex / romanNumeral: a numeric value or { min, max } range.
+const NumberRadixOptions = z.union([
+  z.number(),
+  z.object({ min: z.number().optional(), max: z.number().optional() }).strict(),
+]);
+
+// fake.number.int(options) — distributor (a function) is omitted (not JSON-representable).
+const NumberIntOptions = z.union([
+  z.number(),
+  z
+    .object({
+      min: z.number().optional(),
+      max: z.number().optional(),
+      multipleOf: z.number().optional(),
+    })
+    .strict(),
+]);
+
+// fake.number.float(options) — distributor (a function) is omitted.
+const NumberFloatOptions = z.union([
+  z.number(),
+  z
+    .object({
+      min: z.number().optional(),
+      max: z.number().optional(),
+      fractionDigits: z.number().int().nonnegative().optional(),
+      multipleOf: z.number().optional(),
+    })
+    .strict(),
+]);
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -1032,6 +1067,30 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.lorem.words"),
     options: CountOrRange,
+  }),
+  z.object({
+    fake: z.literal("fake.number.binary"),
+    options: NumberRadixOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.number.float"),
+    options: NumberFloatOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.number.hex"),
+    options: NumberRadixOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.number.int"),
+    options: NumberIntOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.number.octal"),
+    options: NumberRadixOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.number.romanNumeral"),
+    options: NumberRadixOptions,
   }),
 ]);
 

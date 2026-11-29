@@ -1948,6 +1948,66 @@ describe("transpiler", () => {
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.lorem.words"]);
     });
+
+    it("transpiles a dynamic number.binary with a range", () => {
+      expect(
+        transpile({
+          fake: "fake.number.binary",
+          options: { min: 0, max: 255 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.binary"]);
+    });
+
+    it("transpiles a dynamic number.float with options", () => {
+      expect(
+        transpile({
+          fake: "fake.number.float",
+          options: { min: 0, max: 100, fractionDigits: 2 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.float"]);
+    });
+
+    it("transpiles a dynamic number.hex with a range", () => {
+      expect(
+        transpile({
+          fake: "fake.number.hex",
+          options: { min: 0, max: 65535 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.hex"]);
+    });
+
+    it("transpiles a dynamic number.int with options", () => {
+      expect(
+        transpile({
+          fake: "fake.number.int",
+          options: { min: 1, max: 100, multipleOf: 5 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.int"]);
+    });
+
+    it("transpiles a dynamic number.int from a bare number", () => {
+      expect(transpile({ fake: "fake.number.int", options: 50 })).toBe(
+        MOCK_FAKER_VALUES["fake.number.int"],
+      );
+    });
+
+    it("transpiles a dynamic number.octal with a range", () => {
+      expect(
+        transpile({
+          fake: "fake.number.octal",
+          options: { min: 0, max: 511 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.octal"]);
+    });
+
+    it("transpiles a dynamic number.romanNumeral with a range", () => {
+      expect(
+        transpile({
+          fake: "fake.number.romanNumeral",
+          options: { min: 1, max: 1000 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.romanNumeral"]);
+    });
   });
 
   describe("objects", () => {
