@@ -421,4 +421,22 @@ export const fakerGeneratorsDynamic: {
     ),
   "fake.git.commitSha": (options) =>
     faker.git.commitSha(options as Parameters<typeof faker.git.commitSha>[0]),
+  "fake.image.dataUri": (options) =>
+    faker.image.dataUri(options as Parameters<typeof faker.image.dataUri>[0]),
+  "fake.image.personPortrait": (options) =>
+    faker.image.personPortrait(
+      options as Parameters<typeof faker.image.personPortrait>[0],
+    ),
+  "fake.image.url": (options) =>
+    faker.image.url(options as Parameters<typeof faker.image.url>[0]),
+  // urlLoremFlickr is deprecated in faker (broken LoremFlickr links) but kept
+  // as an option-bearing image method; dynamic-only (no flat counterpart).
+  "fake.image.urlLoremFlickr": (options) =>
+    faker.image.urlLoremFlickr(
+      options as Parameters<typeof faker.image.urlLoremFlickr>[0],
+    ),
+  "fake.image.urlPicsumPhotos": (options) =>
+    faker.image.urlPicsumPhotos(
+      options as Parameters<typeof faker.image.urlPicsumPhotos>[0],
+    ),
 };

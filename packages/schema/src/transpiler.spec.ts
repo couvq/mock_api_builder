@@ -518,6 +518,9 @@ vi.mock("@faker-js/faker", () => {
         personPortrait: () => MOCK_FAKER_VALUES["fake.image.personPortrait"],
         url: () => MOCK_FAKER_VALUES["fake.image.url"],
         urlPicsumPhotos: () => MOCK_FAKER_VALUES["fake.image.urlPicsumPhotos"],
+        // urlLoremFlickr is dynamic-only (not a flat type), so it has no
+        // MOCK_FAKER_VALUES entry; reuse the url value.
+        urlLoremFlickr: () => MOCK_FAKER_VALUES["fake.image.url"],
       },
       location: {
         buildingNumber: () => MOCK_FAKER_VALUES["fake.location.buildingNumber"],
@@ -1662,6 +1665,51 @@ describe("transpiler", () => {
       expect(
         transpile({ fake: "fake.git.commitSha", options: { length: 7 } }),
       ).toBe(MOCK_FAKER_VALUES["fake.git.commitSha"]);
+    });
+
+    it("transpiles a dynamic image.dataUri with options", () => {
+      expect(
+        transpile({
+          fake: "fake.image.dataUri",
+          options: { width: 100, height: 100, type: "svg-base64" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.image.dataUri"]);
+    });
+
+    it("transpiles a dynamic image.personPortrait with options", () => {
+      expect(
+        transpile({
+          fake: "fake.image.personPortrait",
+          options: { sex: "female", size: 256 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.image.personPortrait"]);
+    });
+
+    it("transpiles a dynamic image.url with options", () => {
+      expect(
+        transpile({
+          fake: "fake.image.url",
+          options: { width: 640, height: 480 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.image.url"]);
+    });
+
+    it("transpiles a dynamic image.urlLoremFlickr with options", () => {
+      expect(
+        transpile({
+          fake: "fake.image.urlLoremFlickr",
+          options: { width: 320, height: 240, category: "nature" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.image.url"]);
+    });
+
+    it("transpiles a dynamic image.urlPicsumPhotos with options", () => {
+      expect(
+        transpile({
+          fake: "fake.image.urlPicsumPhotos",
+          options: { width: 200, height: 200, grayscale: true, blur: 5 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.image.urlPicsumPhotos"]);
     });
   });
 

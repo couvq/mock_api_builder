@@ -517,6 +517,68 @@ const GitCommitShaOptions = z
   .object({ length: z.number().int().positive().optional() })
   .strict();
 
+// image methods — https://fakerjs.dev/api/image.html
+// A reusable pixel dimension.
+const ImageDimension = z.number().int().positive();
+
+// fake.image.dataUri(options) — an inline SVG data URI.
+const ImageDataUriOptions = z
+  .object({
+    width: ImageDimension.optional(),
+    height: ImageDimension.optional(),
+    // Fixed background color (faker default: random).
+    color: z.string().optional(),
+    // Encoding of the data URI (faker default "svg-uri").
+    type: z.enum(["svg-uri", "svg-base64"]).optional(),
+  })
+  .strict();
+
+// fake.image.personPortrait(options)
+const ImagePersonPortraitOptions = z
+  .object({
+    sex: z.enum(["female", "male"]).optional(),
+    // Square side length in px (faker default 512).
+    size: z
+      .union([
+        z.literal(32),
+        z.literal(64),
+        z.literal(128),
+        z.literal(256),
+        z.literal(512),
+      ])
+      .optional(),
+  })
+  .strict();
+
+// fake.image.url(options) — just dimensions.
+const ImageUrlOptions = z
+  .object({
+    width: ImageDimension.optional(),
+    height: ImageDimension.optional(),
+  })
+  .strict();
+
+// fake.image.urlLoremFlickr(options) — deprecated in faker (LoremFlickr links
+// are broken); included here because it's an option-bearing image method.
+const ImageUrlLoremFlickrOptions = z
+  .object({
+    width: ImageDimension.optional(),
+    height: ImageDimension.optional(),
+    category: z.string().optional(),
+  })
+  .strict();
+
+// fake.image.urlPicsumPhotos(options)
+const ImageUrlPicsumPhotosOptions = z
+  .object({
+    width: ImageDimension.optional(),
+    height: ImageDimension.optional(),
+    grayscale: z.boolean().optional(),
+    // Blur intensity 0–10 (faker default 0).
+    blur: z.number().int().min(0).max(10).optional(),
+  })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -653,6 +715,26 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.git.commitSha"),
     options: GitCommitShaOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.image.dataUri"),
+    options: ImageDataUriOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.image.personPortrait"),
+    options: ImagePersonPortraitOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.image.url"),
+    options: ImageUrlOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.image.urlLoremFlickr"),
+    options: ImageUrlLoremFlickrOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.image.urlPicsumPhotos"),
+    options: ImageUrlPicsumPhotosOptions,
   }),
 ]);
 
