@@ -817,6 +817,13 @@ const PersonSexTypeOptions = z
   .object({ includeGeneric: z.boolean().optional() })
   .strict();
 
+// fake.phone.number(options) — https://fakerjs.dev/api/phone.html#number
+const PhoneNumberOptions = z
+  .object({
+    style: z.enum(["human", "national", "international", "mobile"]).optional(),
+  })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -1133,6 +1140,10 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.person.sexType"),
     options: PersonSexTypeOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.phone.number"),
+    options: PhoneNumberOptions,
   }),
 ]);
 

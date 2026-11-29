@@ -2052,6 +2052,15 @@ describe("transpiler", () => {
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.person.sex"]);
     });
+
+    it("transpiles a dynamic phone.number with a style", () => {
+      expect(
+        transpile({
+          fake: "fake.phone.number",
+          options: { style: "international" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.phone.number"]);
+    });
   });
 
   describe("objects", () => {

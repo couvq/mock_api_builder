@@ -561,4 +561,6 @@ export const fakerGeneratorsDynamic: {
     faker.person.prefix(options as Parameters<typeof faker.person.prefix>[0]),
   "fake.person.sexType": (options) =>
     faker.person.sexType(options as Parameters<typeof faker.person.sexType>[0]),
+  "fake.phone.number": (options) =>
+    faker.phone.number(options as Parameters<typeof faker.phone.number>[0]),
 };
