@@ -1,4 +1,4 @@
-import type { FakerType } from "@mock-api-builder/schema";
+import type { FlatFakerType } from "@mock-api-builder/schema";
 
 /**
  * A short, human description of the data each supported Faker type returns,
@@ -6,7 +6,7 @@ import type { FakerType } from "@mock-api-builder/schema";
  * Typed as a total `Record<FakerType, string>` so adding a Faker type without
  * a description (or vice versa) is a compile error.
  */
-export const FAKER_DESCRIPTIONS: Record<FakerType, string> = {
+export const FAKER_DESCRIPTIONS: Record<FlatFakerType, string> = {
   // string
   "fake.string.uuid": "A random UUID (v4).",
   "fake.string.alpha": "A random string of letters (a–z, A–Z).",

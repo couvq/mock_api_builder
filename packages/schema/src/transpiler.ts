@@ -5,12 +5,16 @@ import {
   ChemicalElement,
   Language,
   Unit,
-  fakerGenerators,
+  type FakerGeneratedValue,
+  fakerGeneratorsFlat,
+  fakerGeneratorsDynamic,
 } from "./generators.js";
 import {
-  FakerSchema,
+  FakerFlatSchema,
+  FakerDynamicSchema,
   MockSchema,
-  type FakerType,
+  type FlatFakerType,
+  type DynamicFakerType,
   type MockSchemaValueType,
   type MockSchemaType,
 } from "./mock_schema.js";
@@ -31,8 +35,8 @@ export type TranspiledSchema =
 const transpileValue = (value: MockSchemaValueType): TranspiledSchema => {
   if (typeof value === "string") {
     // plain root fake values 'fake.person.firstName', etc.
-    if (FakerSchema.safeParse(value).success) {
-      return fakerGenerators[value as FakerType]();
+    if (FakerFlatSchema.safeParse(value).success) {
+      return fakerGeneratorsFlat[value as FlatFakerType]();
     }
     return value;
   }
@@ -43,6 +47,20 @@ const transpileValue = (value: MockSchemaValueType): TranspiledSchema => {
 
   if (Array.isArray(value)) {
     return value.map((val) => transpileValue(val));
+  }
+
+  // dynamic fake values, e.g. { fake: "fake.airline.flightNumber", options: {...} }
+  const dynamic = FakerDynamicSchema.safeParse(value);
+  if (dynamic.success) {
+    const { fake, options } = dynamic.data;
+    // `fake` and `options` are correlated, but indexing the map with a union
+    // key widens the parameter to the full options union, which TS can't match
+    // to the narrowed `options`. The parse guarantees they correspond, so the
+    // cast is sound; adding a new dynamic type needs no change here.
+    const generate = fakerGeneratorsDynamic[fake] as (
+      options: DynamicFakerType["options"],
+    ) => FakerGeneratedValue;
+    return generate(options);
   }
 
   const nested: Record<string, TranspiledSchema> = {};

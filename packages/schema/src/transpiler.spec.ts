@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { transpile } from "./transpiler.js";
-import { FakerType } from "./index.js";
+import { FlatFakerType } from "./index.js";
 
 type MockAirline = { name: string; iataCode: string };
 type MockAirplane = { name: string; iataTypeCode: string };
@@ -13,7 +13,7 @@ type MockChemicalElement = {
 type MockUnit = { name: string; symbol: string };
 
 const MOCK_FAKER_VALUES: Record<
-  FakerType,
+  FlatFakerType,
   | string
   | MockAirline
   | MockAirplane
@@ -1369,6 +1369,27 @@ describe("transpiler", () => {
     it("transpiles a faker type nested in an object", () => {
       expect(transpile({ email: "fake.internet.email" })).toEqual({
         email: MOCK_FAKER_VALUES["fake.internet.email"],
+      });
+    });
+  });
+
+  describe("dynamic faker values", () => {
+    it("transpiles a dynamic faker type with options at the root", () => {
+      expect(
+        transpile({
+          fake: "fake.airline.flightNumber",
+          options: { length: 3, addLeadingZeros: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.airline.flightNumber"]);
+    });
+
+    it("transpiles a dynamic faker type nested in an object", () => {
+      expect(
+        transpile({
+          flight: { fake: "fake.airline.flightNumber", options: {} },
+        }),
+      ).toEqual({
+        flight: MOCK_FAKER_VALUES["fake.airline.flightNumber"],
       });
     });
   });

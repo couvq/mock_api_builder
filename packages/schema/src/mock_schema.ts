@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const FakerSchema = z.enum([
+export const FakerFlatSchema = z.enum([
   // string (uuid kept first: it is the client's default faker type; fromCharacters omitted: requires a characters argument)
   "fake.string.uuid",
   "fake.string.alpha",
@@ -267,10 +267,48 @@ export const FakerSchema = z.enum([
   "fake.word.words",
 ]);
 
-export type FakerType = z.infer<typeof FakerSchema>;
+export type FlatFakerType = z.infer<typeof FakerFlatSchema>;
+
+// Dynamic faker types: the object form `{ fake, options }` that lets a user
+// pass per-call options through to faker. Only the subset of flat types with
+// useful options needs a dynamic entry. Each entry is its own object literal
+// (discriminated on `fake`) so `options` is typed to that method's signature,
+// giving per-type validation and editor autocomplete.
+//
+// A positive-integer count, or an inclusive { min, max } range of them.
+// Mirrors faker's `NumberOrRange`.
+const CountOrRange = z.union([
+  z.number().int().positive(),
+  z
+    .object({
+      min: z.number().int().positive(),
+      max: z.number().int().positive(),
+    })
+    .strict(),
+]);
+
+// fake.airline.flightNumber(options) — https://fakerjs.dev/api/airline.html#flightnumber
+const AirlineFlightNumberOptions = z
+  .object({
+    // Number or range of digits to generate (faker default { min: 1, max: 4 }).
+    length: CountOrRange.optional(),
+    // Pad the flight number to 4 digits with leading zeros (faker default false).
+    addLeadingZeros: z.boolean().optional(),
+  })
+  .strict();
+
+export const FakerDynamicSchema = z.discriminatedUnion("fake", [
+  z.object({
+    fake: z.literal("fake.airline.flightNumber"),
+    options: AirlineFlightNumberOptions,
+  }),
+]);
+
+export type DynamicFakerType = z.infer<typeof FakerDynamicSchema>;
 
 export type MockSchemaValueType =
-  | FakerType
+  | FlatFakerType
+  | DynamicFakerType
   | string
   | number
   | boolean
@@ -279,7 +317,10 @@ export type MockSchemaValueType =
 
 export const MockSchemaValue: z.ZodType<MockSchemaValueType> = z.lazy(() =>
   z.union([
-    FakerSchema,
+    // Dynamic `{ fake, options }` must precede z.record: a dynamic object also
+    // validates as a plain record, and z.union returns the first match.
+    FakerDynamicSchema,
+    FakerFlatSchema,
     z.string(),
     z.number(),
     z.boolean(),

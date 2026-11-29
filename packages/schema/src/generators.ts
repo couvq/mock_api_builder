@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import type { FakerType } from "./mock_schema.js";
+import type { DynamicFakerType, FlatFakerType } from "./mock_schema.js";
 
 export type Airline = ReturnType<typeof faker.airline.airline>;
 export type Airplane = ReturnType<typeof faker.airline.airplane>;
@@ -8,19 +8,22 @@ export type Language = ReturnType<typeof faker.location.language>;
 export type ChemicalElement = ReturnType<typeof faker.science.chemicalElement>;
 export type Unit = ReturnType<typeof faker.science.unit>;
 
-export const fakerGenerators: Record<
-  FakerType,
-  () =>
-    | string
-    | Airline
-    | Airplane
-    | Airport
-    | number[]
-    | boolean
-    | number
-    | Language
-    | ChemicalElement
-    | Unit
+// Every value a faker generator can produce; shared by the flat and dynamic maps.
+export type FakerGeneratedValue =
+  | string
+  | Airline
+  | Airplane
+  | Airport
+  | number[]
+  | boolean
+  | number
+  | Language
+  | ChemicalElement
+  | Unit;
+
+export const fakerGeneratorsFlat: Record<
+  FlatFakerType,
+  () => FakerGeneratedValue
 > = {
   // string (uuid kept first: it is the client's default faker type; fromCharacters omitted: requires a characters argument)
   "fake.string.uuid": () => faker.string.uuid(),
@@ -301,4 +304,22 @@ export const fakerGenerators: Record<
   "fake.word.sample": () => faker.word.sample(),
   "fake.word.verb": () => faker.word.verb(),
   "fake.word.words": () => faker.word.words({ count: { min: 2, max: 5 } }),
+};
+
+// Dynamic faker generators: the subset of types that accept per-call options.
+// Keyed by the discriminated `fake` literal; each generator receives that
+// type's validated options (see FakerDynamicSchema in mock_schema). To add a
+// type, add its entry to FakerDynamicSchema, then a matching entry here.
+export const fakerGeneratorsDynamic: {
+  [Fake in DynamicFakerType["fake"]]: (
+    options: Extract<DynamicFakerType, { fake: Fake }>["options"],
+  ) => FakerGeneratedValue;
+} = {
+  // Cast bridges exactOptionalPropertyTypes: zod's `.optional()` yields
+  // `T | undefined`, which faker's `length?: T` params reject; harmless at
+  // runtime (faker treats an undefined option as absent).
+  "fake.airline.flightNumber": (options) =>
+    faker.airline.flightNumber(
+      options as Parameters<typeof faker.airline.flightNumber>[0],
+    ),
 };

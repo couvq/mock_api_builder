@@ -1,12 +1,12 @@
-import { FakerSchema, type FakerType } from "@mock-api-builder/schema";
+import { FakerFlatSchema, type FlatFakerType } from "@mock-api-builder/schema";
 import { useMonaco } from "@monaco-editor/react";
 import { useEffect } from "react";
 import { FAKER_DESCRIPTIONS } from "../../config/fakerDescriptions";
 
-const FAKER_TYPES = FakerSchema.options;
+const FAKER_TYPES = FakerFlatSchema.options;
 
 interface FakerCompletion {
-  type: FakerType;
+  type: FlatFakerType;
   description: string;
 }
 
