@@ -433,4 +433,36 @@ export const fakerGeneratorsDynamic: {
     faker.image.urlPicsumPhotos(
       options as Parameters<typeof faker.image.urlPicsumPhotos>[0],
     ),
+  "fake.internet.displayName": (options) =>
+    faker.internet.displayName(
+      options as Parameters<typeof faker.internet.displayName>[0],
+    ),
+  "fake.internet.email": (options) =>
+    faker.internet.email(options as Parameters<typeof faker.internet.email>[0]),
+  "fake.internet.emoji": (options) =>
+    faker.internet.emoji(options as Parameters<typeof faker.internet.emoji>[0]),
+  "fake.internet.exampleEmail": (options) =>
+    faker.internet.exampleEmail(
+      options as Parameters<typeof faker.internet.exampleEmail>[0],
+    ),
+  "fake.internet.httpStatusCode": (options) =>
+    faker.internet.httpStatusCode(
+      options as Parameters<typeof faker.internet.httpStatusCode>[0],
+    ),
+  "fake.internet.ipv4": (options) =>
+    faker.internet.ipv4(options as Parameters<typeof faker.internet.ipv4>[0]),
+  "fake.internet.jwt": (options) =>
+    faker.internet.jwt(options as Parameters<typeof faker.internet.jwt>[0]),
+  "fake.internet.mac": (options) =>
+    faker.internet.mac(options as Parameters<typeof faker.internet.mac>[0]),
+  "fake.internet.password": (options) =>
+    faker.internet.password(
+      options as Parameters<typeof faker.internet.password>[0],
+    ),
+  "fake.internet.url": (options) =>
+    faker.internet.url(options as Parameters<typeof faker.internet.url>[0]),
+  "fake.internet.username": (options) =>
+    faker.internet.username(
+      options as Parameters<typeof faker.internet.username>[0],
+    ),
 };

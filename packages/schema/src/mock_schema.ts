@@ -569,6 +569,131 @@ const ImageUrlPicsumPhotosOptions = z
   })
   .strict();
 
+// internet methods — https://fakerjs.dev/api/internet.html
+// displayName / username: optionally seeded by a name.
+const InternetNameOptions = z
+  .object({
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+  })
+  .strict();
+
+// fake.internet.email(options)
+const InternetEmailOptions = z
+  .object({
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+    // Email provider/domain (faker default: a random free-mail provider).
+    provider: z.string().optional(),
+    // Allow special characters in the local part (faker default false).
+    allowSpecialCharacters: z.boolean().optional(),
+  })
+  .strict();
+
+// fake.internet.exampleEmail(options) — provider is fixed to an example.* domain.
+const InternetExampleEmailOptions = z
+  .object({
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+    allowSpecialCharacters: z.boolean().optional(),
+  })
+  .strict();
+
+// fake.internet.emoji(options) — restrict to one or more categories.
+const InternetEmojiOptions = z
+  .object({
+    types: z
+      .array(
+        z.enum([
+          "smiley",
+          "body",
+          "person",
+          "nature",
+          "food",
+          "travel",
+          "activity",
+          "object",
+          "symbol",
+          "flag",
+        ]),
+      )
+      .optional(),
+  })
+  .strict();
+
+// fake.internet.httpStatusCode(options) — restrict to one or more categories (returns a number).
+const InternetHttpStatusCodeOptions = z
+  .object({
+    types: z
+      .array(
+        z.enum([
+          "informational",
+          "success",
+          "redirection",
+          "clientError",
+          "serverError",
+        ]),
+      )
+      .optional(),
+  })
+  .strict();
+
+// fake.internet.ipv4(options) — a CIDR block, or a well-known network alias.
+const InternetIpv4Options = z.union([
+  z.object({ cidrBlock: z.string().optional() }).strict(),
+  z
+    .object({
+      network: z
+        .enum([
+          "any",
+          "loopback",
+          "private-a",
+          "private-b",
+          "private-c",
+          "test-net-1",
+          "test-net-2",
+          "test-net-3",
+          "link-local",
+          "multicast",
+        ])
+        .optional(),
+    })
+    .strict(),
+]);
+
+// fake.internet.jwt(options) — override header/payload (arbitrary JSON) and the ref date.
+const InternetJwtOptions = z
+  .object({
+    header: z.record(z.string(), z.unknown()).optional(),
+    payload: z.record(z.string(), z.unknown()).optional(),
+    refDate: DateInput.optional(),
+  })
+  .strict();
+
+// fake.internet.mac(options) — separator between octets (faker default ":").
+const InternetMacOptions = z
+  .object({ separator: z.string().optional() })
+  .strict();
+
+// fake.internet.password(options) — faker's RegExp `pattern` option is omitted
+// as it isn't JSON-representable.
+const InternetPasswordOptions = z
+  .object({
+    length: z.number().int().positive().optional(),
+    memorable: z.boolean().optional(),
+    prefix: z.string().optional(),
+  })
+  .strict();
+
+// fake.internet.url(options)
+const InternetUrlOptions = z
+  .object({
+    // Append a trailing slash (faker default: random).
+    appendSlash: z.boolean().optional(),
+    protocol: z.enum(["http", "https"]).optional(),
+  })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -721,6 +846,50 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.image.urlPicsumPhotos"),
     options: ImageUrlPicsumPhotosOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.internet.displayName"),
+    options: InternetNameOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.internet.email"),
+    options: InternetEmailOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.internet.emoji"),
+    options: InternetEmojiOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.internet.exampleEmail"),
+    options: InternetExampleEmailOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.internet.httpStatusCode"),
+    options: InternetHttpStatusCodeOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.internet.ipv4"),
+    options: InternetIpv4Options,
+  }),
+  z.object({
+    fake: z.literal("fake.internet.jwt"),
+    options: InternetJwtOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.internet.mac"),
+    options: InternetMacOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.internet.password"),
+    options: InternetPasswordOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.internet.url"),
+    options: InternetUrlOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.internet.username"),
+    options: InternetNameOptions,
   }),
 ]);
 

@@ -1699,6 +1699,102 @@ describe("transpiler", () => {
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.image.urlPicsumPhotos"]);
     });
+
+    it("transpiles a dynamic internet.displayName with options", () => {
+      expect(
+        transpile({
+          fake: "fake.internet.displayName",
+          options: { firstName: "Ada", lastName: "Lovelace" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.displayName"]);
+    });
+
+    it("transpiles a dynamic internet.email with options", () => {
+      expect(
+        transpile({
+          fake: "fake.internet.email",
+          options: { provider: "example.com", allowSpecialCharacters: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.email"]);
+    });
+
+    it("transpiles a dynamic internet.emoji with options", () => {
+      expect(
+        transpile({
+          fake: "fake.internet.emoji",
+          options: { types: ["smiley", "nature"] },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.emoji"]);
+    });
+
+    it("transpiles a dynamic internet.exampleEmail with options", () => {
+      expect(
+        transpile({
+          fake: "fake.internet.exampleEmail",
+          options: { firstName: "Ada", allowSpecialCharacters: false },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.exampleEmail"]);
+    });
+
+    it("transpiles a dynamic internet.httpStatusCode with options", () => {
+      expect(
+        transpile({
+          fake: "fake.internet.httpStatusCode",
+          options: { types: ["success", "redirection"] },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.httpStatusCode"]);
+    });
+
+    it("transpiles a dynamic internet.ipv4 with options", () => {
+      expect(
+        transpile({
+          fake: "fake.internet.ipv4",
+          options: { network: "private-a" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.ipv4"]);
+    });
+
+    it("transpiles a dynamic internet.jwt with options", () => {
+      expect(
+        transpile({
+          fake: "fake.internet.jwt",
+          options: { header: { alg: "HS256" }, payload: { sub: "123" } },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.jwt"]);
+    });
+
+    it("transpiles a dynamic internet.mac with options", () => {
+      expect(
+        transpile({ fake: "fake.internet.mac", options: { separator: "-" } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.mac"]);
+    });
+
+    it("transpiles a dynamic internet.password with options", () => {
+      expect(
+        transpile({
+          fake: "fake.internet.password",
+          options: { length: 20, memorable: true, prefix: "pw_" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.password"]);
+    });
+
+    it("transpiles a dynamic internet.url with options", () => {
+      expect(
+        transpile({
+          fake: "fake.internet.url",
+          options: { appendSlash: true, protocol: "http" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.url"]);
+    });
+
+    it("transpiles a dynamic internet.username with options", () => {
+      expect(
+        transpile({
+          fake: "fake.internet.username",
+          options: { firstName: "Ada", lastName: "Lovelace" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.username"]);
+    });
   });
 
   describe("objects", () => {
