@@ -284,7 +284,8 @@ const CountOrRange = z.union([
       min: z.number().int().positive(),
       max: z.number().int().positive(),
     })
-    .strict(),
+    .strict()
+    .refine((r) => r.min < r.max, { message: "min must be < max" }),
 ]);
 
 // fake.airline.flightNumber(options) — https://fakerjs.dev/api/airline.html#flightnumber

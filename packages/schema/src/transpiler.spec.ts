@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { transpile } from "./transpiler.js";
-import { FlatFakerType } from "./index.js";
+import { FakerDynamicSchema, FlatFakerType } from "./index.js";
 
 type MockAirline = { name: string; iataCode: string };
 type MockAirplane = { name: string; iataTypeCode: string };
@@ -1382,6 +1382,24 @@ describe("transpiler", () => {
   });
 
   describe("dynamic faker values", () => {
+    it("rejects a { min, max } range where min is not less than max", () => {
+      const parse = (length: { min: number; max: number }) =>
+        FakerDynamicSchema.safeParse({
+          fake: "fake.airline.flightNumber",
+          options: { length },
+        });
+
+      expect(parse({ min: 2, max: 5 }).success).toBe(true);
+
+      const reversed = parse({ min: 5, max: 2 });
+      expect(reversed.success).toBe(false);
+      expect(JSON.stringify(reversed.error?.issues)).toContain(
+        "min must be < max",
+      );
+
+      expect(parse({ min: 3, max: 3 }).success).toBe(false);
+    });
+
     it("transpiles a dynamic faker type with options at the root", () => {
       expect(
         transpile({
