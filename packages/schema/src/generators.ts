@@ -22,27 +22,30 @@ export const fakerGenerators: Record<
     | ChemicalElement
     | Unit
 > = {
-  //string (uuid kept first: it is the client's default faker type; fromCharacters omitted: requires a characters argument)
+  // string (uuid kept first: it is the client's default faker type; fromCharacters omitted: requires a characters argument)
   "fake.string.uuid": () => faker.string.uuid(),
-  "fake.string.alpha": () => faker.string.alpha(),
-  "fake.string.alphanumeric": () => faker.string.alphanumeric(),
-  "fake.string.binary": () => faker.string.binary(),
-  "fake.string.hexadecimal": () => faker.string.hexadecimal(),
+  "fake.string.alpha": () =>
+    faker.string.alpha({ length: { min: 6, max: 12 } }),
+  "fake.string.alphanumeric": () =>
+    faker.string.alphanumeric({ length: { min: 6, max: 12 } }),
+  "fake.string.binary": () => faker.string.binary({ length: 8 }),
+  "fake.string.hexadecimal": () => faker.string.hexadecimal({ length: 8 }),
   "fake.string.nanoid": () => faker.string.nanoid(),
-  "fake.string.numeric": () => faker.string.numeric(),
-  "fake.string.octal": () => faker.string.octal(),
+  "fake.string.numeric": () => faker.string.numeric({ length: 6 }),
+  "fake.string.octal": () => faker.string.octal({ length: 8 }),
   "fake.string.sample": () => faker.string.sample(),
-  "fake.string.symbol": () => faker.string.symbol(),
+  "fake.string.symbol": () => faker.string.symbol(6),
   "fake.string.ulid": () => faker.string.ulid(),
-  //airline
+  // airline
   "fake.airline.aircraftType": () => faker.airline.aircraftType(),
   "fake.airline": () => faker.airline.airline(),
   "fake.airline.airplane": () => faker.airline.airplane(),
   "fake.airline.airport": () => faker.airline.airport(),
-  "fake.airline.flightNumber": () => faker.airline.flightNumber(),
+  "fake.airline.flightNumber": () =>
+    faker.airline.flightNumber({ length: { min: 3, max: 4 } }),
   "fake.airline.recordLocator": () => faker.airline.recordLocator(),
   "fake.airline.seat": () => faker.airline.seat(),
-  //animal
+  // animal
   "fake.animal.bear": () => faker.animal.bear(),
   "fake.animal.bird": () => faker.animal.bird(),
   "fake.animal.cat": () => faker.animal.cat(),
@@ -59,14 +62,14 @@ export const fakerGenerators: Record<
   "fake.animal.rodent": () => faker.animal.rodent(),
   "fake.animal.snake": () => faker.animal.snake(),
   "fake.animal.type": () => faker.animal.type(),
-  //book
+  // book
   "fake.book.author": () => faker.book.author(),
   "fake.book.format": () => faker.book.format(),
   "fake.book.genre": () => faker.book.genre(),
   "fake.book.publisher": () => faker.book.publisher(),
   "fake.book.series": () => faker.book.series(),
   "fake.book.title": () => faker.book.title(),
-  //color
+  // color
   "fake.color.cmyk": () => faker.color.cmyk(),
   "fake.color.colorByCSSColorSpace": () => faker.color.colorByCSSColorSpace(),
   "fake.color.cssSupportedFunction": () => faker.color.cssSupportedFunction(),
@@ -78,7 +81,7 @@ export const fakerGenerators: Record<
   "fake.color.lch": () => faker.color.lch(),
   "fake.color.rgb": () => faker.color.rgb(),
   "fake.color.space": () => faker.color.space(),
-  //commerce
+  // commerce
   "fake.commerce.department": () => faker.commerce.department(),
   "fake.commerce.isbn": () => faker.commerce.isbn(),
   "fake.commerce.price": () => faker.commerce.price(),
@@ -88,7 +91,7 @@ export const fakerGenerators: Record<
   "fake.commerce.productMaterial": () => faker.commerce.productMaterial(),
   "fake.commerce.productName": () => faker.commerce.productName(),
   "fake.commerce.upc": () => faker.commerce.upc(),
-  //company
+  // company
   "fake.company.buzzAdjective": () => faker.company.buzzAdjective(),
   "fake.company.buzzNoun": () => faker.company.buzzNoun(),
   "fake.company.buzzPhrase": () => faker.company.buzzPhrase(),
@@ -100,15 +103,15 @@ export const fakerGenerators: Record<
     faker.company.catchPhraseDescriptor(),
   "fake.company.catchPhraseNoun": () => faker.company.catchPhraseNoun(),
   "fake.company.name": () => faker.company.name(),
-  //database
+  // database
   "fake.database.collation": () => faker.database.collation(),
   "fake.database.column": () => faker.database.column(),
   "fake.database.engine": () => faker.database.engine(),
   "fake.database.mongodbObjectId": () => faker.database.mongodbObjectId(),
   "fake.database.type": () => faker.database.type(),
-  //datatype
+  // datatype
   "fake.datatype.boolean": () => faker.datatype.boolean(),
-  //date (between/betweens omitted: they require from/to arguments)
+  // date (between/betweens omitted as selectable types: they require from/to arguments; today presets them to the current day)
   "fake.date.anytime": () => faker.date.anytime().toISOString(),
   "fake.date.birthdate": () => faker.date.birthdate().toISOString(),
   "fake.date.future": () => faker.date.future().toISOString(),
@@ -117,8 +120,15 @@ export const fakerGenerators: Record<
   "fake.date.recent": () => faker.date.recent().toISOString(),
   "fake.date.soon": () => faker.date.soon().toISOString(),
   "fake.date.timeZone": () => faker.date.timeZone(),
+  "fake.date.today": () => {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
+    return faker.date.between({ from: start, to: end }).toISOString();
+  },
   "fake.date.weekday": () => faker.date.weekday(),
-  //finance (currency omitted: returns an object, composable from the string-returning currency* methods)
+  // finance (currency omitted: returns an object, composable from the string-returning currency* methods)
   "fake.finance.accountName": () => faker.finance.accountName(),
   "fake.finance.accountNumber": () => faker.finance.accountNumber(),
   "fake.finance.amount": () => faker.finance.amount(),
@@ -139,7 +149,7 @@ export const fakerGenerators: Record<
   "fake.finance.transactionDescription": () =>
     faker.finance.transactionDescription(),
   "fake.finance.transactionType": () => faker.finance.transactionType(),
-  //food
+  // food
   "fake.food.adjective": () => faker.food.adjective(),
   "fake.food.description": () => faker.food.description(),
   "fake.food.dish": () => faker.food.dish(),
@@ -149,27 +159,27 @@ export const fakerGenerators: Record<
   "fake.food.meat": () => faker.food.meat(),
   "fake.food.spice": () => faker.food.spice(),
   "fake.food.vegetable": () => faker.food.vegetable(),
-  //git
+  // git
   "fake.git.branch": () => faker.git.branch(),
   "fake.git.commitDate": () => faker.git.commitDate(),
   "fake.git.commitEntry": () => faker.git.commitEntry(),
   "fake.git.commitMessage": () => faker.git.commitMessage(),
   "fake.git.commitSha": () => faker.git.commitSha(),
-  //hacker
+  // hacker
   "fake.hacker.abbreviation": () => faker.hacker.abbreviation(),
   "fake.hacker.adjective": () => faker.hacker.adjective(),
   "fake.hacker.ingverb": () => faker.hacker.ingverb(),
   "fake.hacker.noun": () => faker.hacker.noun(),
   "fake.hacker.phrase": () => faker.hacker.phrase(),
   "fake.hacker.verb": () => faker.hacker.verb(),
-  //image (urlLoremFlickr omitted: deprecated, LoremFlickr links are broken)
+  // image (urlLoremFlickr omitted: deprecated, LoremFlickr links are broken)
   "fake.image.avatar": () => faker.image.avatar(),
   "fake.image.avatarGitHub": () => faker.image.avatarGitHub(),
   "fake.image.dataUri": () => faker.image.dataUri(),
   "fake.image.personPortrait": () => faker.image.personPortrait(),
   "fake.image.url": () => faker.image.url(),
   "fake.image.urlPicsumPhotos": () => faker.image.urlPicsumPhotos(),
-  //internet
+  // internet
   "fake.internet.displayName": () => faker.internet.displayName(),
   "fake.internet.domainName": () => faker.internet.domainName(),
   "fake.internet.domainSuffix": () => faker.internet.domainSuffix(),
@@ -191,7 +201,7 @@ export const fakerGenerators: Record<
   "fake.internet.url": () => faker.internet.url(),
   "fake.internet.userAgent": () => faker.internet.userAgent(),
   "fake.internet.username": () => faker.internet.username(),
-  //location
+  // location
   "fake.location.buildingNumber": () => faker.location.buildingNumber(),
   "fake.location.cardinalDirection": () => faker.location.cardinalDirection(),
   "fake.location.city": () => faker.location.city(),
@@ -213,29 +223,31 @@ export const fakerGenerators: Record<
   "fake.location.streetAddress": () => faker.location.streetAddress(),
   "fake.location.timeZone": () => faker.location.timeZone(),
   "fake.location.zipCode": () => faker.location.zipCode(),
-  //lorem
+  // lorem
   "fake.lorem.lines": () => faker.lorem.lines(),
   "fake.lorem.paragraph": () => faker.lorem.paragraph(),
-  "fake.lorem.paragraphs": () => faker.lorem.paragraphs(),
+  "fake.lorem.paragraphs": () =>
+    faker.lorem.paragraphs({ min: 2, max: 4 }, "\n\n"),
   "fake.lorem.sentence": () => faker.lorem.sentence(),
   "fake.lorem.sentences": () => faker.lorem.sentences(),
   "fake.lorem.slug": () => faker.lorem.slug(),
   "fake.lorem.text": () => faker.lorem.text(),
   "fake.lorem.word": () => faker.lorem.word(),
-  "fake.lorem.words": () => faker.lorem.words(),
-  //music
+  "fake.lorem.words": () => faker.lorem.words({ min: 3, max: 8 }),
+  // music
   "fake.music.album": () => faker.music.album(),
   "fake.music.artist": () => faker.music.artist(),
   "fake.music.genre": () => faker.music.genre(),
   "fake.music.songName": () => faker.music.songName(),
-  //number (bigInt omitted: returns a bigint that JSON.stringify cannot serialize)
-  "fake.number.int": () => faker.number.int(),
-  "fake.number.float": () => faker.number.float(),
-  "fake.number.binary": () => faker.number.binary(),
-  "fake.number.hex": () => faker.number.hex(),
-  "fake.number.octal": () => faker.number.octal(),
+  // number (bigInt omitted: returns a bigint that JSON.stringify cannot serialize)
+  "fake.number.int": () => faker.number.int({ min: 1, max: 10000 }),
+  "fake.number.float": () =>
+    faker.number.float({ min: 0, max: 1000, fractionDigits: 2 }),
+  "fake.number.binary": () => `0b${faker.number.binary({ min: 0, max: 255 })}`,
+  "fake.number.hex": () => `0x${faker.number.hex({ min: 0, max: 65535 })}`,
+  "fake.number.octal": () => `0o${faker.number.octal({ min: 0, max: 511 })}`,
   "fake.number.romanNumeral": () => faker.number.romanNumeral(),
-  //person (sexType omitted: documented as a parameter helper, not display data)
+  // person (sexType omitted: documented as a parameter helper, not display data)
   "fake.person.bio": () => faker.person.bio(),
   "fake.person.firstName": () => faker.person.firstName(),
   "fake.person.fullName": () => faker.person.fullName(),
@@ -250,13 +262,13 @@ export const fakerGenerators: Record<
   "fake.person.sex": () => faker.person.sex(),
   "fake.person.suffix": () => faker.person.suffix(),
   "fake.person.zodiacSign": () => faker.person.zodiacSign(),
-  //phone
+  // phone
   "fake.phone.imei": () => faker.phone.imei(),
   "fake.phone.number": () => faker.phone.number(),
-  //science
+  // science
   "fake.science.chemicalElement": () => faker.science.chemicalElement(),
   "fake.science.unit": () => faker.science.unit(),
-  //system
+  // system
   "fake.system.commonFileExt": () => faker.system.commonFileExt(),
   "fake.system.commonFileName": () => faker.system.commonFileName(),
   "fake.system.commonFileType": () => faker.system.commonFileType(),
@@ -269,7 +281,7 @@ export const fakerGenerators: Record<
   "fake.system.mimeType": () => faker.system.mimeType(),
   "fake.system.networkInterface": () => faker.system.networkInterface(),
   "fake.system.semver": () => faker.system.semver(),
-  //vehicle
+  // vehicle
   "fake.vehicle.bicycle": () => faker.vehicle.bicycle(),
   "fake.vehicle.color": () => faker.vehicle.color(),
   "fake.vehicle.fuel": () => faker.vehicle.fuel(),
@@ -279,7 +291,7 @@ export const fakerGenerators: Record<
   "fake.vehicle.vehicle": () => faker.vehicle.vehicle(),
   "fake.vehicle.vin": () => faker.vehicle.vin(),
   "fake.vehicle.vrm": () => faker.vehicle.vrm(),
-  //word
+  // word
   "fake.word.adjective": () => faker.word.adjective(),
   "fake.word.adverb": () => faker.word.adverb(),
   "fake.word.conjunction": () => faker.word.conjunction(),
@@ -288,5 +300,5 @@ export const fakerGenerators: Record<
   "fake.word.preposition": () => faker.word.preposition(),
   "fake.word.sample": () => faker.word.sample(),
   "fake.word.verb": () => faker.word.verb(),
-  "fake.word.words": () => faker.word.words(),
+  "fake.word.words": () => faker.word.words({ count: { min: 2, max: 5 } }),
 };

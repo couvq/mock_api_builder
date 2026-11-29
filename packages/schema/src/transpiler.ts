@@ -30,6 +30,7 @@ export type TranspiledSchema =
 
 const transpileValue = (value: MockSchemaValueType): TranspiledSchema => {
   if (typeof value === "string") {
+    // plain root fake values 'fake.person.firstName', etc.
     if (FakerSchema.safeParse(value).success) {
       return fakerGenerators[value as FakerType]();
     }

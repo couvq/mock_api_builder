@@ -100,6 +100,7 @@ export const FAKER_DESCRIPTIONS: Record<FakerType, string> = {
   "fake.date.recent": "A recent past date (ISO string).",
   "fake.date.soon": "A date in the near future (ISO string).",
   "fake.date.timeZone": "An IANA time zone (e.g. America/New_York).",
+  "fake.date.today": "A random time during the current day (ISO string).",
   "fake.date.weekday": "A day of the week.",
   // finance
   "fake.finance.accountName": "A bank account type (e.g. Savings Account).",

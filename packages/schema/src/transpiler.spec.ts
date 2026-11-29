@@ -111,6 +111,7 @@ const MOCK_FAKER_VALUES: Record<
   "fake.date.recent": "2022-02-04T02:09:35.077Z",
   "fake.date.soon": "2022-02-05T09:55:39.216Z",
   "fake.date.timeZone": "Pacific/Guam",
+  "fake.date.today": "2022-07-31T12:00:00.000Z",
   "fake.date.weekday": "Monday",
   "fake.finance.accountName": "Personal Loan Account",
   "fake.finance.accountNumber": "92842238",
@@ -441,6 +442,7 @@ vi.mock("@faker-js/faker", () => {
       date: {
         anytime: () =>
           new Date(MOCK_FAKER_VALUES["fake.date.anytime"] as string),
+        between: () => new Date(MOCK_FAKER_VALUES["fake.date.today"] as string),
         birthdate: () =>
           new Date(MOCK_FAKER_VALUES["fake.date.birthdate"] as string),
         future: () => new Date(MOCK_FAKER_VALUES["fake.date.future"] as string),
@@ -881,6 +883,9 @@ describe("transpiler", () => {
       expect(transpile("fake.date.timeZone")).toBe(
         MOCK_FAKER_VALUES["fake.date.timeZone"],
       );
+      expect(transpile("fake.date.today")).toBe(
+        MOCK_FAKER_VALUES["fake.date.today"],
+      );
       expect(transpile("fake.date.weekday")).toBe(
         MOCK_FAKER_VALUES["fake.date.weekday"],
       );
@@ -1198,13 +1203,13 @@ describe("transpiler", () => {
         MOCK_FAKER_VALUES["fake.number.float"],
       );
       expect(transpile("fake.number.binary")).toBe(
-        MOCK_FAKER_VALUES["fake.number.binary"],
+        `0b${MOCK_FAKER_VALUES["fake.number.binary"]}`,
       );
       expect(transpile("fake.number.hex")).toBe(
-        MOCK_FAKER_VALUES["fake.number.hex"],
+        `0x${MOCK_FAKER_VALUES["fake.number.hex"]}`,
       );
       expect(transpile("fake.number.octal")).toBe(
-        MOCK_FAKER_VALUES["fake.number.octal"],
+        `0o${MOCK_FAKER_VALUES["fake.number.octal"]}`,
       );
       expect(transpile("fake.number.romanNumeral")).toBe(
         MOCK_FAKER_VALUES["fake.number.romanNumeral"],
