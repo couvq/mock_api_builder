@@ -297,10 +297,36 @@ const AirlineFlightNumberOptions = z
   })
   .strict();
 
+// fake.airline.recordLocator(options) — https://fakerjs.dev/api/airline.html#recordlocator
+const AirlineRecordLocatorOptions = z
+  .object({
+    // Allow numeric characters (faker default false).
+    allowNumerics: z.boolean().optional(),
+    // Allow visually similar characters such as '1' and 'I' (faker default false).
+    allowVisuallySimilarCharacters: z.boolean().optional(),
+  })
+  .strict();
+
+// fake.airline.seat(options) — https://fakerjs.dev/api/airline.html#seat
+const AirlineSeatOptions = z
+  .object({
+    // Aircraft type, which determines the seat layout (faker default "narrowbody").
+    aircraftType: z.enum(["narrowbody", "regional", "widebody"]).optional(),
+  })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
     options: AirlineFlightNumberOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.airline.recordLocator"),
+    options: AirlineRecordLocatorOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.airline.seat"),
+    options: AirlineSeatOptions,
   }),
 ]);
 

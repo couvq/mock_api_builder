@@ -1392,6 +1392,24 @@ describe("transpiler", () => {
         flight: MOCK_FAKER_VALUES["fake.airline.flightNumber"],
       });
     });
+
+    it("transpiles a dynamic recordLocator with options", () => {
+      expect(
+        transpile({
+          fake: "fake.airline.recordLocator",
+          options: { allowNumerics: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.airline.recordLocator"]);
+    });
+
+    it("transpiles a dynamic seat with options", () => {
+      expect(
+        transpile({
+          fake: "fake.airline.seat",
+          options: { aircraftType: "widebody" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.airline.seat"]);
+    });
   });
 
   describe("objects", () => {

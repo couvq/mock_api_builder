@@ -315,11 +315,17 @@ export const fakerGeneratorsDynamic: {
     options: Extract<DynamicFakerType, { fake: Fake }>["options"],
   ) => FakerGeneratedValue;
 } = {
-  // Cast bridges exactOptionalPropertyTypes: zod's `.optional()` yields
-  // `T | undefined`, which faker's `length?: T` params reject; harmless at
+  // Casts bridge exactOptionalPropertyTypes: zod's `.optional()` yields
+  // `T | undefined`, which faker's optional params reject; harmless at
   // runtime (faker treats an undefined option as absent).
   "fake.airline.flightNumber": (options) =>
     faker.airline.flightNumber(
       options as Parameters<typeof faker.airline.flightNumber>[0],
     ),
+  "fake.airline.recordLocator": (options) =>
+    faker.airline.recordLocator(
+      options as Parameters<typeof faker.airline.recordLocator>[0],
+    ),
+  "fake.airline.seat": (options) =>
+    faker.airline.seat(options as Parameters<typeof faker.airline.seat>[0]),
 };
