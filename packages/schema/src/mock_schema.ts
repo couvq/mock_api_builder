@@ -389,6 +389,15 @@ const CommerceUpcOptions = z
   })
   .strict();
 
+// fake.datatype.boolean(options) — https://fakerjs.dev/api/datatype.html#boolean
+// (faker also accepts a bare number as the probability; we take the object form.)
+const DatatypeBooleanOptions = z
+  .object({
+    // Probability of returning true, 0–1 (faker default 0.5).
+    probability: z.number().min(0).max(1).optional(),
+  })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -441,6 +450,10 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.commerce.upc"),
     options: CommerceUpcOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.datatype.boolean"),
+    options: DatatypeBooleanOptions,
   }),
 ]);
 

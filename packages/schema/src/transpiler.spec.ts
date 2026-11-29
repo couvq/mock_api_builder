@@ -1485,6 +1485,15 @@ describe("transpiler", () => {
         transpile({ fake: "fake.commerce.upc", options: { prefix: "00" } }),
       ).toBe(MOCK_FAKER_VALUES["fake.commerce.upc"]);
     });
+
+    it("transpiles a dynamic datatype.boolean with options", () => {
+      expect(
+        transpile({
+          fake: "fake.datatype.boolean",
+          options: { probability: 0.7 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.datatype.boolean"]);
+    });
   });
 
   describe("objects", () => {

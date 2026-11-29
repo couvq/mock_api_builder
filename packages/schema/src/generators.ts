@@ -350,4 +350,8 @@ export const fakerGeneratorsDynamic: {
     faker.commerce.isbn(options as Parameters<typeof faker.commerce.isbn>[0]),
   "fake.commerce.upc": (options) =>
     faker.commerce.upc(options as Parameters<typeof faker.commerce.upc>[0]),
+  "fake.datatype.boolean": (options) =>
+    faker.datatype.boolean(
+      options as Parameters<typeof faker.datatype.boolean>[0],
+    ),
 };
