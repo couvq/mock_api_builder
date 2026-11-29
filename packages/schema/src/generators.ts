@@ -618,4 +618,20 @@ export const fakerGeneratorsDynamic: {
     faker.word.verb(options as Parameters<typeof faker.word.verb>[0]),
   "fake.word.words": (options) =>
     faker.word.words(options as Parameters<typeof faker.word.words>[0]),
+  "fake.system.commonFileName": (options) =>
+    faker.system.commonFileName(
+      options as Parameters<typeof faker.system.commonFileName>[0],
+    ),
+  "fake.system.cron": (options) =>
+    faker.system.cron(options as Parameters<typeof faker.system.cron>[0]),
+  "fake.system.fileExt": (options) =>
+    faker.system.fileExt(options as Parameters<typeof faker.system.fileExt>[0]),
+  "fake.system.fileName": (options) =>
+    faker.system.fileName(
+      options as Parameters<typeof faker.system.fileName>[0],
+    ),
+  "fake.system.networkInterface": (options) =>
+    faker.system.networkInterface(
+      options as Parameters<typeof faker.system.networkInterface>[0],
+    ),
 };

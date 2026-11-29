@@ -2231,6 +2231,45 @@ describe("transpiler", () => {
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.word.words"]);
     });
+
+    it("transpiles a dynamic system.commonFileName with an extension", () => {
+      expect(
+        transpile({ fake: "fake.system.commonFileName", options: "txt" }),
+      ).toBe(MOCK_FAKER_VALUES["fake.system.commonFileName"]);
+    });
+
+    it("transpiles a dynamic system.cron with options", () => {
+      expect(
+        transpile({
+          fake: "fake.system.cron",
+          options: { includeYear: true, includeNonStandard: false },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.system.cron"]);
+    });
+
+    it("transpiles a dynamic system.fileExt with a mime type", () => {
+      expect(
+        transpile({ fake: "fake.system.fileExt", options: "application/json" }),
+      ).toBe(MOCK_FAKER_VALUES["fake.system.fileExt"]);
+    });
+
+    it("transpiles a dynamic system.fileName with options", () => {
+      expect(
+        transpile({
+          fake: "fake.system.fileName",
+          options: { extensionCount: { min: 1, max: 3 } },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.system.fileName"]);
+    });
+
+    it("transpiles a dynamic system.networkInterface with options", () => {
+      expect(
+        transpile({
+          fake: "fake.system.networkInterface",
+          options: { interfaceType: "wl", interfaceSchema: "mac" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.system.networkInterface"]);
+    });
   });
 
   describe("objects", () => {

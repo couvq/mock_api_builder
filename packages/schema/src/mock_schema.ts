@@ -905,6 +905,30 @@ const WordWordsOptions = z.union([
   z.object({ count: CountOrRange.optional() }).strict(),
 ]);
 
+// system methods — https://fakerjs.dev/api/system.html
+// commonFileName / fileExt take a bare string (an extension / a mime type).
+
+// fake.system.cron(options)
+const SystemCronOptions = z
+  .object({
+    includeYear: z.boolean().optional(),
+    includeNonStandard: z.boolean().optional(),
+  })
+  .strict();
+
+// fake.system.fileName(options)
+const SystemFileNameOptions = z
+  .object({ extensionCount: CountOrRange.optional() })
+  .strict();
+
+// fake.system.networkInterface(options)
+const SystemNetworkInterfaceOptions = z
+  .object({
+    interfaceType: z.enum(["en", "wl", "ww"]).optional(),
+    interfaceSchema: z.enum(["index", "slot", "mac", "pci"]).optional(),
+  })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -1309,6 +1333,26 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.word.words"),
     options: WordWordsOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.system.commonFileName"),
+    options: z.string(),
+  }),
+  z.object({
+    fake: z.literal("fake.system.cron"),
+    options: SystemCronOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.system.fileExt"),
+    options: z.string(),
+  }),
+  z.object({
+    fake: z.literal("fake.system.fileName"),
+    options: SystemFileNameOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.system.networkInterface"),
+    options: SystemNetworkInterfaceOptions,
   }),
 ]);
 
