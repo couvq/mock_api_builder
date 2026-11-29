@@ -558,16 +558,6 @@ const ImageUrlOptions = z
   })
   .strict();
 
-// fake.image.urlLoremFlickr(options) — deprecated in faker (LoremFlickr links
-// are broken); included here because it's an option-bearing image method.
-const ImageUrlLoremFlickrOptions = z
-  .object({
-    width: ImageDimension.optional(),
-    height: ImageDimension.optional(),
-    category: z.string().optional(),
-  })
-  .strict();
-
 // fake.image.urlPicsumPhotos(options)
 const ImageUrlPicsumPhotosOptions = z
   .object({
@@ -727,10 +717,6 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.image.url"),
     options: ImageUrlOptions,
-  }),
-  z.object({
-    fake: z.literal("fake.image.urlLoremFlickr"),
-    options: ImageUrlLoremFlickrOptions,
   }),
   z.object({
     fake: z.literal("fake.image.urlPicsumPhotos"),

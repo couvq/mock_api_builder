@@ -518,9 +518,6 @@ vi.mock("@faker-js/faker", () => {
         personPortrait: () => MOCK_FAKER_VALUES["fake.image.personPortrait"],
         url: () => MOCK_FAKER_VALUES["fake.image.url"],
         urlPicsumPhotos: () => MOCK_FAKER_VALUES["fake.image.urlPicsumPhotos"],
-        // urlLoremFlickr is dynamic-only (not a flat type), so it has no
-        // MOCK_FAKER_VALUES entry; reuse the url value.
-        urlLoremFlickr: () => MOCK_FAKER_VALUES["fake.image.url"],
       },
       location: {
         buildingNumber: () => MOCK_FAKER_VALUES["fake.location.buildingNumber"],
@@ -1690,15 +1687,6 @@ describe("transpiler", () => {
         transpile({
           fake: "fake.image.url",
           options: { width: 640, height: 480 },
-        }),
-      ).toBe(MOCK_FAKER_VALUES["fake.image.url"]);
-    });
-
-    it("transpiles a dynamic image.urlLoremFlickr with options", () => {
-      expect(
-        transpile({
-          fake: "fake.image.urlLoremFlickr",
-          options: { width: 320, height: 240, category: "nature" },
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.image.url"]);
     });
