@@ -393,4 +393,24 @@ export const fakerGeneratorsDynamic: {
       .toISOString(),
   "fake.date.weekday": (options) =>
     faker.date.weekday(options as Parameters<typeof faker.date.weekday>[0]),
+  "fake.finance.accountNumber": (options) =>
+    faker.finance.accountNumber(
+      options as Parameters<typeof faker.finance.accountNumber>[0],
+    ),
+  "fake.finance.amount": (options) =>
+    faker.finance.amount(options as Parameters<typeof faker.finance.amount>[0]),
+  "fake.finance.bic": (options) =>
+    faker.finance.bic(options as Parameters<typeof faker.finance.bic>[0]),
+  "fake.finance.bitcoinAddress": (options) =>
+    faker.finance.bitcoinAddress(
+      options as Parameters<typeof faker.finance.bitcoinAddress>[0],
+    ),
+  "fake.finance.creditCardNumber": (options) =>
+    faker.finance.creditCardNumber(
+      options as Parameters<typeof faker.finance.creditCardNumber>[0],
+    ),
+  "fake.finance.iban": (options) =>
+    faker.finance.iban(options as Parameters<typeof faker.finance.iban>[0]),
+  "fake.finance.pin": (options) =>
+    faker.finance.pin(options as Parameters<typeof faker.finance.pin>[0]),
 };

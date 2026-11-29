@@ -1573,6 +1573,72 @@ describe("transpiler", () => {
         transpile({ fake: "fake.date.weekday", options: { context: true } }),
       ).toBe(MOCK_FAKER_VALUES["fake.date.weekday"]);
     });
+
+    it("transpiles a dynamic finance.accountNumber with options", () => {
+      expect(
+        transpile({
+          fake: "fake.finance.accountNumber",
+          options: { length: 10 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.accountNumber"]);
+    });
+
+    it("transpiles a dynamic finance.amount with options", () => {
+      expect(
+        transpile({
+          fake: "fake.finance.amount",
+          options: {
+            min: 10,
+            max: 1000,
+            dec: 2,
+            symbol: "$",
+            autoFormat: true,
+          },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.amount"]);
+    });
+
+    it("transpiles a dynamic finance.bic with options", () => {
+      expect(
+        transpile({
+          fake: "fake.finance.bic",
+          options: { includeBranchCode: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.bic"]);
+    });
+
+    it("transpiles a dynamic finance.bitcoinAddress with options", () => {
+      expect(
+        transpile({
+          fake: "fake.finance.bitcoinAddress",
+          options: { type: "segwit", network: "mainnet" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.bitcoinAddress"]);
+    });
+
+    it("transpiles a dynamic finance.creditCardNumber with options", () => {
+      expect(
+        transpile({
+          fake: "fake.finance.creditCardNumber",
+          options: { issuer: "visa" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.creditCardNumber"]);
+    });
+
+    it("transpiles a dynamic finance.iban with options", () => {
+      expect(
+        transpile({
+          fake: "fake.finance.iban",
+          options: { formatted: true, countryCode: "DE" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.iban"]);
+    });
+
+    it("transpiles a dynamic finance.pin with options", () => {
+      expect(
+        transpile({ fake: "fake.finance.pin", options: { length: 6 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.pin"]);
+    });
   });
 
   describe("objects", () => {

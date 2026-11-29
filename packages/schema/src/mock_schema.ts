@@ -447,6 +447,54 @@ const DateNameOptions = z
   })
   .strict();
 
+// finance methods — https://fakerjs.dev/api/finance.html
+// accountNumber / pin: a number of digits (faker also accepts a bare number).
+const FinanceLengthOptions = z
+  .object({ length: z.number().int().positive().optional() })
+  .strict();
+
+// fake.finance.amount(options) — a monetary amount string.
+const FinanceAmountOptions = z
+  .object({
+    min: z.number().nonnegative().optional(),
+    max: z.number().nonnegative().optional(),
+    // Decimal places (faker default 2).
+    dec: z.number().int().nonnegative().optional(),
+    // Symbol prepended to the amount (faker default "").
+    symbol: z.string().optional(),
+    // Group digits, e.g. "1,000.00" (faker default false).
+    autoFormat: z.boolean().optional(),
+  })
+  .strict();
+
+// fake.finance.bic(options) — bank identifier code.
+const FinanceBicOptions = z
+  .object({ includeBranchCode: z.boolean().optional() })
+  .strict();
+
+// fake.finance.bitcoinAddress(options)
+const FinanceBitcoinAddressOptions = z
+  .object({
+    type: z.enum(["legacy", "segwit", "bech32", "taproot"]).optional(),
+    network: z.enum(["mainnet", "testnet"]).optional(),
+  })
+  .strict();
+
+// fake.finance.creditCardNumber(options) — issuer name or schema (faker also accepts a bare string).
+const FinanceCreditCardNumberOptions = z
+  .object({ issuer: z.string().optional() })
+  .strict();
+
+// fake.finance.iban(options)
+const FinanceIbanOptions = z
+  .object({
+    // Print in grouped, space-separated form (faker default false).
+    formatted: z.boolean().optional(),
+    // ISO 3166-1 alpha-2 country code to generate the IBAN for.
+    countryCode: z.string().optional(),
+  })
+  .strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -543,6 +591,34 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.date.weekday"),
     options: DateNameOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.finance.accountNumber"),
+    options: FinanceLengthOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.finance.amount"),
+    options: FinanceAmountOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.finance.bic"),
+    options: FinanceBicOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.finance.bitcoinAddress"),
+    options: FinanceBitcoinAddressOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.finance.creditCardNumber"),
+    options: FinanceCreditCardNumberOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.finance.iban"),
+    options: FinanceIbanOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.finance.pin"),
+    options: FinanceLengthOptions,
   }),
 ]);
 
