@@ -563,4 +563,35 @@ export const fakerGeneratorsDynamic: {
     faker.person.sexType(options as Parameters<typeof faker.person.sexType>[0]),
   "fake.phone.number": (options) =>
     faker.phone.number(options as Parameters<typeof faker.phone.number>[0]),
+  "fake.string.alpha": (options) =>
+    faker.string.alpha(options as Parameters<typeof faker.string.alpha>[0]),
+  "fake.string.alphanumeric": (options) =>
+    faker.string.alphanumeric(
+      options as Parameters<typeof faker.string.alphanumeric>[0],
+    ),
+  "fake.string.binary": (options) =>
+    faker.string.binary(options as Parameters<typeof faker.string.binary>[0]),
+  "fake.string.fromCharacters": (options) =>
+    faker.string.fromCharacters(
+      options.characters,
+      options.length as Parameters<typeof faker.string.fromCharacters>[1],
+    ),
+  "fake.string.hexadecimal": (options) =>
+    faker.string.hexadecimal(
+      options as Parameters<typeof faker.string.hexadecimal>[0],
+    ),
+  "fake.string.nanoid": (options) =>
+    faker.string.nanoid(options as Parameters<typeof faker.string.nanoid>[0]),
+  "fake.string.numeric": (options) =>
+    faker.string.numeric(options as Parameters<typeof faker.string.numeric>[0]),
+  "fake.string.octal": (options) =>
+    faker.string.octal(options as Parameters<typeof faker.string.octal>[0]),
+  "fake.string.sample": (options) =>
+    faker.string.sample(options as Parameters<typeof faker.string.sample>[0]),
+  "fake.string.symbol": (options) =>
+    faker.string.symbol(options as Parameters<typeof faker.string.symbol>[0]),
+  "fake.string.ulid": (options) =>
+    faker.string.ulid(options as Parameters<typeof faker.string.ulid>[0]),
+  "fake.string.uuid": (options) =>
+    faker.string.uuid(options as Parameters<typeof faker.string.uuid>[0]),
 };

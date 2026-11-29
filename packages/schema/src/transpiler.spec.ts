@@ -300,6 +300,8 @@ vi.mock("@faker-js/faker", () => {
         sample: () => MOCK_FAKER_VALUES["fake.string.sample"],
         symbol: () => MOCK_FAKER_VALUES["fake.string.symbol"],
         ulid: () => MOCK_FAKER_VALUES["fake.string.ulid"],
+        // fromCharacters has no flat form; reuse the alpha value for the dynamic test.
+        fromCharacters: () => MOCK_FAKER_VALUES["fake.string.alpha"],
       },
       internet: {
         displayName: () => MOCK_FAKER_VALUES["fake.internet.displayName"],
@@ -2060,6 +2062,102 @@ describe("transpiler", () => {
           options: { style: "international" },
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.phone.number"]);
+    });
+
+    it("transpiles a dynamic string.alpha with options", () => {
+      expect(
+        transpile({
+          fake: "fake.string.alpha",
+          options: { length: 10, casing: "upper", exclude: ["A", "E"] },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.alpha"]);
+    });
+
+    it("transpiles a dynamic string.alphanumeric with a bare length", () => {
+      expect(transpile({ fake: "fake.string.alphanumeric", options: 12 })).toBe(
+        MOCK_FAKER_VALUES["fake.string.alphanumeric"],
+      );
+    });
+
+    it("transpiles a dynamic string.binary with options", () => {
+      expect(
+        transpile({
+          fake: "fake.string.binary",
+          options: { length: 8, prefix: "0b" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.binary"]);
+    });
+
+    it("transpiles a dynamic string.fromCharacters with options", () => {
+      expect(
+        transpile({
+          fake: "fake.string.fromCharacters",
+          options: { characters: "abc123", length: { min: 4, max: 8 } },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.alpha"]);
+    });
+
+    it("transpiles a dynamic string.hexadecimal with options", () => {
+      expect(
+        transpile({
+          fake: "fake.string.hexadecimal",
+          options: { length: 16, casing: "lower", prefix: "0x" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.hexadecimal"]);
+    });
+
+    it("transpiles a dynamic string.nanoid with a length", () => {
+      expect(transpile({ fake: "fake.string.nanoid", options: 21 })).toBe(
+        MOCK_FAKER_VALUES["fake.string.nanoid"],
+      );
+    });
+
+    it("transpiles a dynamic string.numeric with options", () => {
+      expect(
+        transpile({
+          fake: "fake.string.numeric",
+          options: { length: 6, allowLeadingZeros: false, exclude: "0" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.numeric"]);
+    });
+
+    it("transpiles a dynamic string.octal with options", () => {
+      expect(
+        transpile({
+          fake: "fake.string.octal",
+          options: { length: 8, prefix: "0o" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.octal"]);
+    });
+
+    it("transpiles a dynamic string.sample with a range", () => {
+      expect(
+        transpile({
+          fake: "fake.string.sample",
+          options: { min: 5, max: 10 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.sample"]);
+    });
+
+    it("transpiles a dynamic string.symbol with a length", () => {
+      expect(transpile({ fake: "fake.string.symbol", options: 5 })).toBe(
+        MOCK_FAKER_VALUES["fake.string.symbol"],
+      );
+    });
+
+    it("transpiles a dynamic string.ulid with a refDate", () => {
+      expect(
+        transpile({
+          fake: "fake.string.ulid",
+          options: { refDate: "2024-01-01T00:00:00.000Z" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.ulid"]);
+    });
+
+    it("transpiles a dynamic string.uuid with a version", () => {
+      expect(
+        transpile({ fake: "fake.string.uuid", options: { version: 4 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.uuid"]);
     });
   });
 

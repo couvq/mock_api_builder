@@ -824,6 +824,66 @@ const PhoneNumberOptions = z
   })
   .strict();
 
+// string methods — https://fakerjs.dev/api/string.html
+const StringCasing = z.enum(["lower", "upper", "mixed"]);
+// Characters to leave out, as a string or an array of single chars.
+const StringExclude = z.union([z.string(), z.array(z.string())]);
+
+// alpha / alphanumeric: a bare length, or { length, casing, exclude }.
+const StringAlphaOptions = z.union([
+  z.number().int().positive(),
+  z
+    .object({
+      length: CountOrRange.optional(),
+      casing: StringCasing.optional(),
+      exclude: StringExclude.optional(),
+    })
+    .strict(),
+]);
+
+// fake.string.numeric(options) — a bare length, or { length, allowLeadingZeros, exclude }.
+const StringNumericOptions = z.union([
+  z.number().int().positive(),
+  z
+    .object({
+      length: CountOrRange.optional(),
+      allowLeadingZeros: z.boolean().optional(),
+      exclude: StringExclude.optional(),
+    })
+    .strict(),
+]);
+
+// binary / octal: { length, prefix }.
+const StringPrefixedOptions = z
+  .object({
+    length: CountOrRange.optional(),
+    prefix: z.string().optional(),
+  })
+  .strict();
+
+// fake.string.hexadecimal(options) — { length, casing, prefix }.
+const StringHexadecimalOptions = z
+  .object({
+    length: CountOrRange.optional(),
+    casing: StringCasing.optional(),
+    prefix: z.string().optional(),
+  })
+  .strict();
+
+// fake.string.fromCharacters(options) — pick from a given set (characters required).
+const StringFromCharactersOptions = z
+  .object({
+    characters: StringExclude,
+    length: CountOrRange.optional(),
+  })
+  .strict();
+
+// fake.string.ulid(options) — seeded by a reference date.
+const StringUlidOptions = z.object({ refDate: DateInput.optional() }).strict();
+
+// fake.string.uuid(options) — faker only accepts version 4.
+const StringUuidOptions = z.object({ version: z.literal(4) }).strict();
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -1144,6 +1204,54 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.phone.number"),
     options: PhoneNumberOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.string.alpha"),
+    options: StringAlphaOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.string.alphanumeric"),
+    options: StringAlphaOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.string.binary"),
+    options: StringPrefixedOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.string.fromCharacters"),
+    options: StringFromCharactersOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.string.hexadecimal"),
+    options: StringHexadecimalOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.string.nanoid"),
+    options: CountOrRange,
+  }),
+  z.object({
+    fake: z.literal("fake.string.numeric"),
+    options: StringNumericOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.string.octal"),
+    options: StringPrefixedOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.string.sample"),
+    options: CountOrRange,
+  }),
+  z.object({
+    fake: z.literal("fake.string.symbol"),
+    options: CountOrRange,
+  }),
+  z.object({
+    fake: z.literal("fake.string.ulid"),
+    options: StringUlidOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.string.uuid"),
+    options: StringUuidOptions,
   }),
 ]);
 
