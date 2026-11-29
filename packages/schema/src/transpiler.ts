@@ -9,12 +9,10 @@ import {
   fakerGeneratorsFlat,
   fakerGeneratorsDynamic,
 } from "./generators.js";
+import { FakerFlatSchema, type FlatFakerType } from "./faker_flat.js";
+import { FakerDynamicSchema, type DynamicFakerType } from "./faker_dynamic.js";
 import {
-  FakerFlatSchema,
-  FakerDynamicSchema,
   MockSchema,
-  type FlatFakerType,
-  type DynamicFakerType,
   type MockSchemaValueType,
   type MockSchemaType,
 } from "./mock_schema.js";
@@ -49,15 +47,15 @@ const transpileValue = (value: MockSchemaValueType): TranspiledSchema => {
     return value.map((val) => transpileValue(val));
   }
 
-  // dynamic fake values, e.g. { fake: "fake.airline.flightNumber", options: {...} }
+  // dynamic fake values, e.g. { type: "fake.airline.flightNumber", options: {...} }
   const dynamic = FakerDynamicSchema.safeParse(value);
   if (dynamic.success) {
-    const { fake, options } = dynamic.data;
-    // `fake` and `options` are correlated, but indexing the map with a union
+    const { type, options } = dynamic.data;
+    // `type` and `options` are correlated, but indexing the map with a union
     // key widens the parameter to the full options union, which TS can't match
     // to the narrowed `options`. The parse guarantees they correspond, so the
     // cast is sound; adding a new dynamic type needs no change here.
-    const generate = fakerGeneratorsDynamic[fake] as (
+    const generate = fakerGeneratorsDynamic[type] as (
       options: DynamicFakerType["options"],
     ) => FakerGeneratedValue;
     return generate(options);
