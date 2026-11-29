@@ -503,4 +503,28 @@ export const fakerGeneratorsDynamic: {
     faker.location.zipCode(
       options as Parameters<typeof faker.location.zipCode>[0],
     ),
+  "fake.lorem.lines": (options) =>
+    faker.lorem.lines(options as Parameters<typeof faker.lorem.lines>[0]),
+  "fake.lorem.paragraph": (options) =>
+    faker.lorem.paragraph(
+      options as Parameters<typeof faker.lorem.paragraph>[0],
+    ),
+  "fake.lorem.paragraphs": (options) =>
+    faker.lorem.paragraphs(
+      options.count as Parameters<typeof faker.lorem.paragraphs>[0],
+      options.separator,
+    ),
+  "fake.lorem.sentence": (options) =>
+    faker.lorem.sentence(options as Parameters<typeof faker.lorem.sentence>[0]),
+  "fake.lorem.sentences": (options) =>
+    faker.lorem.sentences(
+      options.count as Parameters<typeof faker.lorem.sentences>[0],
+      options.separator,
+    ),
+  "fake.lorem.slug": (options) =>
+    faker.lorem.slug(options as Parameters<typeof faker.lorem.slug>[0]),
+  "fake.lorem.word": (options) =>
+    faker.lorem.word(options as Parameters<typeof faker.lorem.word>[0]),
+  "fake.lorem.words": (options) =>
+    faker.lorem.words(options as Parameters<typeof faker.lorem.words>[0]),
 };

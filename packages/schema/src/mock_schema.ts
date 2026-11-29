@@ -739,6 +739,31 @@ const LocationZipCodeOptions = z
   })
   .strict();
 
+// lorem methods — https://fakerjs.dev/api/lorem.html
+// lines / paragraph / sentence / slug / words take a bare count (or { min, max }
+// range) directly as their options — CountOrRange mirrors faker's NumberOrRange.
+
+// paragraphs / sentences: a count plus the separator inserted between items.
+const LoremCountSeparatorOptions = z
+  .object({
+    count: CountOrRange.optional(),
+    separator: z.string().optional(),
+  })
+  .strict();
+
+// fake.lorem.word(options) — a single word, optionally length-constrained.
+const LoremWordOptions = z.union([
+  z.number().int().positive(),
+  z
+    .object({
+      length: CountOrRange.optional(),
+      strategy: z
+        .enum(["fail", "closest", "shortest", "longest", "any-length"])
+        .optional(),
+    })
+    .strict(),
+]);
+
 export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.airline.flightNumber"),
@@ -975,6 +1000,38 @@ export const FakerDynamicSchema = z.discriminatedUnion("fake", [
   z.object({
     fake: z.literal("fake.location.zipCode"),
     options: LocationZipCodeOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.lorem.lines"),
+    options: CountOrRange,
+  }),
+  z.object({
+    fake: z.literal("fake.lorem.paragraph"),
+    options: CountOrRange,
+  }),
+  z.object({
+    fake: z.literal("fake.lorem.paragraphs"),
+    options: LoremCountSeparatorOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.lorem.sentence"),
+    options: CountOrRange,
+  }),
+  z.object({
+    fake: z.literal("fake.lorem.sentences"),
+    options: LoremCountSeparatorOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.lorem.slug"),
+    options: CountOrRange,
+  }),
+  z.object({
+    fake: z.literal("fake.lorem.word"),
+    options: LoremWordOptions,
+  }),
+  z.object({
+    fake: z.literal("fake.lorem.words"),
+    options: CountOrRange,
   }),
 ]);
 

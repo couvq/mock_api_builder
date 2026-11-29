@@ -1885,6 +1885,69 @@ describe("transpiler", () => {
         }),
       ).toBe(MOCK_FAKER_VALUES["fake.location.zipCode"]);
     });
+
+    it("transpiles a dynamic lorem.lines with a count", () => {
+      expect(transpile({ fake: "fake.lorem.lines", options: 3 })).toBe(
+        MOCK_FAKER_VALUES["fake.lorem.lines"],
+      );
+    });
+
+    it("transpiles a dynamic lorem.paragraph with a range", () => {
+      expect(
+        transpile({
+          fake: "fake.lorem.paragraph",
+          options: { min: 2, max: 5 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.lorem.paragraph"]);
+    });
+
+    it("transpiles a dynamic lorem.paragraphs with a count and separator", () => {
+      expect(
+        transpile({
+          fake: "fake.lorem.paragraphs",
+          options: { count: 3, separator: "\n\n" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.lorem.paragraphs"]);
+    });
+
+    it("transpiles a dynamic lorem.sentence with a count", () => {
+      expect(transpile({ fake: "fake.lorem.sentence", options: 8 })).toBe(
+        MOCK_FAKER_VALUES["fake.lorem.sentence"],
+      );
+    });
+
+    it("transpiles a dynamic lorem.sentences with a count and separator", () => {
+      expect(
+        transpile({
+          fake: "fake.lorem.sentences",
+          options: { count: { min: 2, max: 4 }, separator: " " },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.lorem.sentences"]);
+    });
+
+    it("transpiles a dynamic lorem.slug with a count", () => {
+      expect(transpile({ fake: "fake.lorem.slug", options: 4 })).toBe(
+        MOCK_FAKER_VALUES["fake.lorem.slug"],
+      );
+    });
+
+    it("transpiles a dynamic lorem.word with length and strategy", () => {
+      expect(
+        transpile({
+          fake: "fake.lorem.word",
+          options: { length: 5, strategy: "closest" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.lorem.word"]);
+    });
+
+    it("transpiles a dynamic lorem.words with a range", () => {
+      expect(
+        transpile({
+          fake: "fake.lorem.words",
+          options: { min: 3, max: 8 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.lorem.words"]);
+    });
   });
 
   describe("objects", () => {
