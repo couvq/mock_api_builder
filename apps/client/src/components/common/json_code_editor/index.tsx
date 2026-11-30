@@ -74,7 +74,11 @@ const JsonCodeEditor = <T,>({
           }
           options={{
             ariaLabel: label,
-            quickSuggestions: true,
+            // JSON keys and values are typed inside quotes, so enable quick
+            // suggestions within strings too — otherwise the schema's
+            // option-key/value IntelliSense never auto-appears (only on a
+            // manual trigger). `other` keeps completions in object position.
+            quickSuggestions: { other: true, strings: true },
             fixedOverflowWidgets: true,
           }}
         />

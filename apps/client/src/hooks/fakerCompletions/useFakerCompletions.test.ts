@@ -160,7 +160,7 @@ describe("useFakerCompletions", () => {
     });
   });
 
-  it("maps the object form to a snippet that replaces the surrounding quotes", () => {
+  it("maps the object form to a snippet, with a body matching the options shape", () => {
     vi.mocked(useMonaco).mockReturnValue(monacoStub);
     renderHook(() => useFakerCompletions());
 
@@ -169,16 +169,28 @@ describe("useFakerCompletions", () => {
       { lineNumber: 1, column: 23 },
     );
 
-    const snippet = suggestions.find(
-      (s) => s.label === "fake.person.firstName { … }",
+    // fullName's options is a keyed object → `{ $0 }` so the cursor lands
+    // inside, ready for the schema's option-key completions.
+    const objectForm = suggestions.find(
+      (s) => s.label === "fake.person.fullName { … }",
     );
-    expect(snippet).toMatchObject({
-      insertText: '{ "\\$fake": "fake.person.firstName", "options": { $0 } }',
+    expect(objectForm).toMatchObject({
+      insertText: '{ "\\$fake": "fake.person.fullName", "options": { $0 } }',
       kind: 27,
       insertTextRules: 4,
-      filterText: "fake.person.firstName",
+      filterText: "fake.person.fullName",
       detail: "Faker type · with options",
       // Opening quote (col 11) through the swallowed closing quote (col 24).
+      range: { startColumn: 11, endColumn: 24 },
+    });
+
+    // firstName's options is a bare sex value → a plain `$0` placeholder, since
+    // an empty `{}` would fail validation.
+    const scalarForm = suggestions.find(
+      (s) => s.label === "fake.person.firstName { … }",
+    );
+    expect(scalarForm).toMatchObject({
+      insertText: '{ "\\$fake": "fake.person.firstName", "options": $0 }',
       range: { startColumn: 11, endColumn: 24 },
     });
   });

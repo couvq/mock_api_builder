@@ -1,6 +1,7 @@
 import {
   DynamicFakerTypes,
   FakerFlatSchema,
+  MockJsonSchema,
   type DynamicFakerType,
   type FlatFakerType,
 } from "@mock-api-builder/schema";
@@ -13,6 +14,33 @@ type FakerType = DynamicFakerType["$fake"] | FlatFakerType;
 
 // The types that accept options (i.e. have a dynamic `{ $fake, options }` form).
 const OPTION_BEARING = new Set<string>(DynamicFakerTypes);
+
+// The types whose `options` is a keyed object (vs a bare value/union like a
+// count or an enum). Only these get the `{ }` object body in the snippet so the
+// cursor lands inside, ready for the schema's option-key completions; the rest
+// take a bare value placeholder (an empty `{}` would be invalid for them).
+const OBJECT_OPTION_TYPES = new Set<string>(
+  (
+    MockJsonSchema as unknown as {
+      definitions: {
+        directive: {
+          oneOf: {
+            properties: {
+              $fake: { const: string };
+              options: { type?: string; properties?: Record<string, unknown> };
+            };
+          }[];
+        };
+      };
+    }
+  ).definitions.directive.oneOf
+    .filter(
+      (branch) =>
+        branch.properties.options?.type === "object" &&
+        branch.properties.options.properties !== undefined,
+    )
+    .map((branch) => branch.properties.$fake.const),
+);
 
 // How a suggestion inserts: "flat" drops the bare faker string; "dynamic" drops
 // the `{ $fake, options }` object so per-call options can be configured.
@@ -145,9 +173,13 @@ export const useFakerCompletions = () => {
               ? {
                   label: `${item.type} { … }`,
                   kind: monaco.languages.CompletionItemKind.Snippet,
-                  // `\$fake` escapes the snippet's `$`; `$0` leaves the cursor
-                  // inside `options`, ready to fill.
-                  insertText: `{ "\\$fake": "${item.type}", "options": { $0 } }`,
+                  // `\$fake` escapes the snippet's `$`. Object-option types get
+                  // `{ $0 }` so the cursor lands inside, ready for the schema's
+                  // option-key completions; value/union-option types get a bare
+                  // `$0` placeholder (an empty `{}` would fail validation).
+                  insertText: `{ "\\$fake": "${item.type}", "options": ${
+                    OBJECT_OPTION_TYPES.has(item.type) ? "{ $0 }" : "$0"
+                  } }`,
                   insertTextRules:
                     monaco.languages.CompletionItemInsertTextRule
                       .InsertAsSnippet,
