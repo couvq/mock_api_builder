@@ -4,6 +4,10 @@ import { useState } from "react";
 import solarizedDarkTheme from "../../../config/solarizedDarkTheme";
 import solarizedLightTheme from "../../../config/solarizedLightTheme";
 import { useFakerCompletions } from "../../../hooks/fakerCompletions";
+import {
+  RESPONSE_SCHEMA_PATH,
+  useMockSchemaValidation,
+} from "../../../hooks/mockSchemaValidation";
 import { useMonacoTheme } from "../../../hooks/monacoTheme";
 
 // Monaco only ships the "vs"/"vs-dark" themes, so register our custom ones
@@ -31,6 +35,7 @@ const JsonCodeEditor = <T,>({
   const monacoTheme = useMonacoTheme();
   const [errors, setErrors] = useState<string[]>([]);
   useFakerCompletions();
+  useMockSchemaValidation();
 
   const handleChange = (nextText: string | undefined) => {
     // Monaco reports the full document on every edit, but only hands us text;
@@ -59,6 +64,9 @@ const JsonCodeEditor = <T,>({
           beforeMount={registerThemes}
           theme={monacoTheme}
           defaultLanguage="json"
+          // Gives the model a stable URI so the MockSchema diagnostics bind to
+          // this editor only (via the matching `fileMatch`).
+          path={RESPONSE_SCHEMA_PATH}
           value={JSON.stringify(value, null, 2)}
           onChange={handleChange}
           onValidate={(markers) =>

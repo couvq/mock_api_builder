@@ -5,5 +5,6 @@ export * from "./faker_dynamic.js";
 export * from "./errors.js";
 export * from "./generators.js";
 export * from "./mock_schema.js";
+export * from "./mock_json_schema.js";
 export * from "./transpiler.js";
 export * from "./status_codes.js";
