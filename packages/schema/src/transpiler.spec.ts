@@ -14,6 +14,10 @@ type MockChemicalElement = {
 };
 type MockUnit = { name: string; symbol: string };
 
+// A fixed date for the mocked faker.date.between; no flat faker type maps to it
+// (fake.date.between is dynamic-only), so it lives outside MOCK_FAKER_VALUES.
+const MOCK_DATE_BETWEEN = "2022-07-31T12:00:00.000Z";
+
 const MOCK_FAKER_VALUES: Record<
   FlatFakerType,
   | string
@@ -113,7 +117,6 @@ const MOCK_FAKER_VALUES: Record<
   "fake.date.recent": "2022-02-04T02:09:35.077Z",
   "fake.date.soon": "2022-02-05T09:55:39.216Z",
   "fake.date.timeZone": "Pacific/Guam",
-  "fake.date.today": "2022-07-31T12:00:00.000Z",
   "fake.date.weekday": "Monday",
   "fake.finance.accountName": "Personal Loan Account",
   "fake.finance.accountNumber": "92842238",
@@ -448,7 +451,7 @@ vi.mock("@faker-js/faker", () => {
       date: {
         anytime: () =>
           new Date(MOCK_FAKER_VALUES["fake.date.anytime"] as string),
-        between: () => new Date(MOCK_FAKER_VALUES["fake.date.today"] as string),
+        between: () => new Date(MOCK_DATE_BETWEEN),
         betweens: () => [
           new Date(MOCK_FAKER_VALUES["fake.date.past"] as string),
           new Date(MOCK_FAKER_VALUES["fake.date.future"] as string),
@@ -892,9 +895,6 @@ describe("transpiler", () => {
       );
       expect(transpile("fake.date.timeZone")).toBe(
         MOCK_FAKER_VALUES["fake.date.timeZone"],
-      );
-      expect(transpile("fake.date.today")).toBe(
-        MOCK_FAKER_VALUES["fake.date.today"],
       );
       expect(transpile("fake.date.weekday")).toBe(
         MOCK_FAKER_VALUES["fake.date.weekday"],
@@ -1538,7 +1538,7 @@ describe("transpiler", () => {
           $fake: "fake.date.between",
           options: { from: "2022-01-01", to: "2022-12-31" },
         }),
-      ).toBe(MOCK_FAKER_VALUES["fake.date.today"]);
+      ).toBe(MOCK_DATE_BETWEEN);
     });
 
     it("transpiles a dynamic date.betweens into an array of ISO strings", () => {

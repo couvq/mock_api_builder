@@ -94,7 +94,6 @@ export const FakerFlatSchema = z.enum([
   "fake.date.recent",
   "fake.date.soon",
   "fake.date.timeZone",
-  "fake.date.today",
   "fake.date.weekday",
   // finance (currency omitted: returns an object, composable from the string-returning currency* methods)
   "fake.finance.accountName",

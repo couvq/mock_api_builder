@@ -116,7 +116,7 @@ export const fakerGeneratorsFlat: Record<
   "fake.database.type": () => faker.database.type(),
   // datatype
   "fake.datatype.boolean": () => faker.datatype.boolean(),
-  // date (between/betweens omitted as selectable types: they require from/to arguments; today presets them to the current day)
+  // date (between/betweens omitted as selectable types: they require from/to arguments)
   "fake.date.anytime": () => faker.date.anytime().toISOString(),
   "fake.date.birthdate": () => faker.date.birthdate().toISOString(),
   "fake.date.future": () => faker.date.future().toISOString(),
@@ -125,13 +125,6 @@ export const fakerGeneratorsFlat: Record<
   "fake.date.recent": () => faker.date.recent().toISOString(),
   "fake.date.soon": () => faker.date.soon().toISOString(),
   "fake.date.timeZone": () => faker.date.timeZone(),
-  "fake.date.today": () => {
-    const start = new Date();
-    start.setHours(0, 0, 0, 0);
-    const end = new Date();
-    end.setHours(23, 59, 59, 999);
-    return faker.date.between({ from: start, to: end }).toISOString();
-  },
   "fake.date.weekday": () => faker.date.weekday(),
   // finance (currency omitted: returns an object, composable from the string-returning currency* methods)
   "fake.finance.accountName": () => faker.finance.accountName(),
