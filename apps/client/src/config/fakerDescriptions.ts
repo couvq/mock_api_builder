@@ -1,4 +1,4 @@
-import type { FlatFakerType } from "@mock-api-builder/schema";
+import type { DynamicFakerType, FlatFakerType } from "@mock-api-builder/schema";
 
 /**
  * A short, human description of the data each supported Faker type returns,
@@ -271,4 +271,33 @@ export const FAKER_DESCRIPTIONS: Record<FlatFakerType, string> = {
   "fake.word.sample": "A random word of any type.",
   "fake.word.verb": "A random verb.",
   "fake.word.words": "Several random words.",
+};
+
+// Dynamic-only faker types (reachable only via the `{ $fake, options }` object
+// form, so absent from the flat enum) still need a description for their
+// autocomplete suggestion. Typed as a total record over exactly those types so
+// adding or removing one is a compile error.
+type DynamicOnlyFakerType = Exclude<DynamicFakerType["$fake"], FlatFakerType>;
+
+export const DYNAMIC_ONLY_FAKER_DESCRIPTIONS: Record<
+  DynamicOnlyFakerType,
+  string
+> = {
+  "fake.date.between": "A random date within a range (requires from/to).",
+  "fake.date.betweens":
+    "An array of random dates within a range (requires from/to).",
+  "fake.person.sexType": "A sex used to seed other person data.",
+  "fake.string.fromCharacters":
+    "A random string from a given character set (requires characters).",
+};
+
+/**
+ * The description for any faker type, flat or dynamic-only. Used for the
+ * autocomplete suggestion's documentation.
+ */
+export const describeFakerType = (
+  type: FlatFakerType | DynamicFakerType["$fake"],
+): string => {
+  const flat = (FAKER_DESCRIPTIONS as Record<string, string | undefined>)[type];
+  return flat ?? DYNAMIC_ONLY_FAKER_DESCRIPTIONS[type as DynamicOnlyFakerType];
 };

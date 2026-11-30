@@ -1091,3 +1091,9 @@ export const FakerDynamicSchema = z.discriminatedUnion("$fake", [
 ]);
 
 export type DynamicFakerType = z.infer<typeof FakerDynamicSchema>;
+
+// The `$fake` literal of every dynamic type, in schema order. Lets consumers
+// (e.g. the editor's autocomplete) enumerate which faker types accept options
+// without re-introspecting the discriminated union.
+export const DynamicFakerTypes: DynamicFakerType["$fake"][] =
+  FakerDynamicSchema.options.map((member) => member.def.shape.$fake.value);

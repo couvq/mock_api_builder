@@ -1,26 +1,62 @@
-import { FakerFlatSchema, type FlatFakerType } from "@mock-api-builder/schema";
+import {
+  DynamicFakerTypes,
+  FakerFlatSchema,
+  type DynamicFakerType,
+  type FlatFakerType,
+} from "@mock-api-builder/schema";
 import { useMonaco } from "@monaco-editor/react";
 import { useEffect } from "react";
-import { FAKER_DESCRIPTIONS } from "../../config/fakerDescriptions";
+import { describeFakerType } from "../../config/fakerDescriptions";
 
-const FAKER_TYPES = FakerFlatSchema.options;
+// Any faker type string ("fake.*"), flat or dynamic.
+type FakerType = DynamicFakerType["$fake"] | FlatFakerType;
+
+// The types that accept options (i.e. have a dynamic `{ $fake, options }` form).
+const OPTION_BEARING = new Set<string>(DynamicFakerTypes);
+
+// How a suggestion inserts: "flat" drops the bare faker string; "dynamic" drops
+// the `{ $fake, options }` object so per-call options can be configured.
+type CompletionForm = "flat" | "dynamic";
 
 interface FakerCompletion {
-  type: FlatFakerType;
+  type: FakerType;
   description: string;
+  form: CompletionForm;
+  // Only meaningful for the flat form: whether an object (options) form exists.
+  hasOptions: boolean;
 }
+
+// The full candidate list, built once: a flat string suggestion for every flat
+// type, plus an object-form suggestion for every option-bearing type (including
+// the dynamic-only ones, which have no flat string form at all).
+const CANDIDATES: FakerCompletion[] = [
+  ...FakerFlatSchema.options.map((type): FakerCompletion => ({
+    type,
+    description: describeFakerType(type),
+    form: "flat",
+    hasOptions: OPTION_BEARING.has(type),
+  })),
+  ...DynamicFakerTypes.map((type): FakerCompletion => ({
+    type,
+    description: describeFakerType(type),
+    form: "dynamic",
+    hasOptions: true,
+  })),
+];
 
 /**
  * Given the current line's text up to the cursor, returns the faker-type
  * completions to offer and the already-typed text they should replace, or null
  * when the cursor is not inside a string value that is (heading toward) a faker
- * type.
+ * type. Each matching type yields a flat string suggestion, and every
+ * option-bearing type additionally yields an object-form (`{ $fake, options }`)
+ * suggestion.
  *
  * The gate matches a value that is a prefix of "fake" ("f", "fa", …) or already
  * past it ("fake", "fake.person", …). Returning items from the very first
  * character is deliberate — see the note in the provider — yet still keeps the
- * ~250 suggestions out of ordinary strings, which rarely begin with "f". It
- * does not distinguish keys from values, so a key typed as "fake…" sees them.
+ * suggestions out of ordinary strings, which rarely begin with "f". It does not
+ * distinguish keys from values, so a key typed as "fake…" sees them.
  */
 export const getFakerCompletions = (
   lineUpToCursor: string,
@@ -40,8 +76,8 @@ export const getFakerCompletions = (
   if (typed.length === 0) return null;
   if (!"fake".startsWith(typed) && !typed.startsWith("fake")) return null;
 
-  const items = FAKER_TYPES.filter((type) => type.startsWith(typed)).map(
-    (type) => ({ type, description: FAKER_DESCRIPTIONS[type] }),
+  const items = CANDIDATES.filter((candidate) =>
+    candidate.type.startsWith(typed),
   );
   return { typed, items };
 };
@@ -49,7 +85,9 @@ export const getFakerCompletions = (
 /**
  * Registers a Monaco completion provider that suggests the project's faker
  * types (each with a description of the data it returns) while editing a JSON
- * string value. Suggestions only: unrecognised strings are never flagged.
+ * string value. Option-bearing types also offer an object-form suggestion that
+ * scaffolds `{ "$fake": …, "options": {} }`. Suggestions only: unrecognised
+ * strings are never flagged.
  */
 export const useFakerCompletions = () => {
   const monaco = useMonaco();
@@ -74,28 +112,68 @@ export const useFakerCompletions = () => {
         if (!completion) return { suggestions: [], incomplete: true };
 
         const { typed, items } = completion;
-        const range = {
+
+        // The flat form replaces just the typed value inside the string.
+        const valueRange = {
           startLineNumber: position.lineNumber,
           endLineNumber: position.lineNumber,
           startColumn: position.column - typed.length,
           endColumn: position.column,
         };
 
+        // The object form must also replace the surrounding quotes: extend the
+        // range back over the opening quote, and forward over a closing quote if
+        // one immediately follows the cursor, so the string value becomes an
+        // object rather than leaving stray quotes behind.
+        const line = model.getLineContent(position.lineNumber);
+        const closesString = line[position.column - 1] === '"';
+        const objectRange = {
+          startLineNumber: position.lineNumber,
+          endLineNumber: position.lineNumber,
+          startColumn: position.column - typed.length - 1,
+          endColumn: closesString ? position.column + 1 : position.column,
+        };
+
         return {
           // `incomplete` re-queries this provider on every keystroke instead of
-          // letting Monaco cache one list and filter it itself. That keeps
-          // `range` in step with the growing value — essential once a "." is
+          // letting Monaco cache one list and filter it itself. That keeps the
+          // ranges in step with the growing value — essential once a "." is
           // typed — so accepting a suggestion replaces the whole faker path.
           incomplete: true,
-          suggestions: items.map((item) => ({
-            label: item.type,
-            kind: monaco.languages.CompletionItemKind.Value,
-            insertText: item.type,
-            filterText: item.type,
-            detail: "Faker type",
-            documentation: { value: item.description },
-            range,
-          })),
+          suggestions: items.map((item) =>
+            item.form === "dynamic"
+              ? {
+                  label: `${item.type} { … }`,
+                  kind: monaco.languages.CompletionItemKind.Snippet,
+                  // `\$fake` escapes the snippet's `$`; `$0` leaves the cursor
+                  // inside `options`, ready to fill.
+                  insertText: `{ "\\$fake": "${item.type}", "options": { $0 } }`,
+                  insertTextRules:
+                    monaco.languages.CompletionItemInsertTextRule
+                      .InsertAsSnippet,
+                  filterText: item.type,
+                  detail: "Faker type · with options",
+                  documentation: {
+                    value: `${item.description}\n\nInserts the object form so you can pass per-call options.`,
+                  },
+                  range: objectRange,
+                }
+              : {
+                  label: item.type,
+                  kind: monaco.languages.CompletionItemKind.Value,
+                  insertText: item.type,
+                  filterText: item.type,
+                  detail: item.hasOptions
+                    ? "Faker type · supports options"
+                    : "Faker type",
+                  documentation: {
+                    value: item.hasOptions
+                      ? `${item.description}\n\nSupports options — pick the \`${item.type} { … }\` suggestion to configure them.`
+                      : item.description,
+                  },
+                  range: valueRange,
+                },
+          ),
         };
       },
     });
