@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { EndpointRepository } from '../repository/endpoint.repository.js';
 import {
   EndpointConfig,
@@ -40,6 +45,23 @@ export class MockApiService {
     await delay(matchingEndpoint.delay);
 
     const { responseSchema, statusCode } = matchingEndpoint;
-    return { statusCode, body: transpile(responseSchema) };
+
+    try {
+      return { statusCode, body: transpile(responseSchema) };
+    } catch (error) {
+      // The schema is validated on save, so a transpile failure here is an
+      // internal inconsistency or a faker generation error, not caller input.
+      this.logger.error(
+        'serveMock failed: could not transpile response schema',
+        {
+          method,
+          path,
+          error,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to generate mock response.',
+      );
+    }
   }
 }

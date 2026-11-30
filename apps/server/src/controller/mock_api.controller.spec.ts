@@ -1,6 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
-import { NotFoundException } from '@nestjs/common';
+import {
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { EndpointRepository } from '../repository/endpoint.repository.js';
 import { MockApiService } from '../service/mock_api.service.js';
 import { MockApiController } from './mock_api.controller.js';
@@ -64,5 +67,26 @@ describe('MockApiController', () => {
     await expect(
       mockApiController.handleMockRequest(['does', 'not', 'exist'], req, res),
     ).rejects.toThrow(NotFoundException);
+  });
+
+  it('should throw a 500 when the stored schema fails to transpile', async () => {
+    // A stored schema that validates but faker rejects at generation time
+    // (min > max). Inserting directly bypasses save-time validation.
+    const endpoint: EndpointConfig = {
+      id: crypto.randomUUID(),
+      method: 'GET',
+      path: 'broken/mock',
+      statusCode: 200,
+      delay: 0,
+      responseSchema: { $fake: 'fake.number.int', options: { min: 5, max: 1 } },
+    };
+    await db.insert(endpointTable).values(endpoint);
+
+    const req = { method: 'GET' } as unknown as Request;
+    const res = { status: vi.fn(), set: vi.fn() } as unknown as Response;
+
+    await expect(
+      mockApiController.handleMockRequest(['broken', 'mock'], req, res),
+    ).rejects.toThrow(InternalServerErrorException);
   });
 });

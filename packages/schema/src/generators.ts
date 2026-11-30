@@ -309,12 +309,12 @@ export const fakerGeneratorsFlat: Record<
 };
 
 // Dynamic faker generators: the subset of types that accept per-call options.
-// Keyed by the discriminated `type` literal; each generator receives that
+// Keyed by the discriminated `$fake` literal; each generator receives that
 // type's validated options (see FakerDynamicSchema in mock_schema). To add a
 // type, add its entry to FakerDynamicSchema, then a matching entry here.
 export const fakerGeneratorsDynamic: {
-  [Fake in DynamicFakerType["type"]]: (
-    options: Extract<DynamicFakerType, { type: Fake }>["options"],
+  [Fake in DynamicFakerType["$fake"]]: (
+    options: Extract<DynamicFakerType, { $fake: Fake }>["options"],
   ) => FakerGeneratedValue;
 } = {
   // Casts bridge exactOptionalPropertyTypes: zod's `.optional()` yields

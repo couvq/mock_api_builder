@@ -1,10 +1,12 @@
 import { z } from "zod";
 
-// Dynamic faker types: the object form `{ type, options }` that lets a user
+// Dynamic faker types: the object form `{ $fake, options }` that lets a user
 // pass per-call options through to faker. Only the subset of flat types with
 // useful options needs a dynamic entry. Each entry is its own object literal
-// (discriminated on `type`) so `options` is typed to that method's signature,
-// giving per-type validation and editor autocomplete.
+// (discriminated on `$fake`) so `options` is typed to that method's signature,
+// giving per-type validation and editor autocomplete. The `$`-prefixed key is
+// reserved: `mock_schema` treats any object carrying it as a directive that
+// must fully validate, so a typo can't silently degrade to plain data.
 //
 // A positive-integer count, or an inclusive { min, max } range of them.
 // Mirrors faker's `NumberOrRange`.
@@ -661,429 +663,429 @@ const SystemNetworkInterfaceOptions = z
   })
   .strict();
 
-export const FakerDynamicSchema = z.discriminatedUnion("type", [
+export const FakerDynamicSchema = z.discriminatedUnion("$fake", [
   z.object({
-    type: z.literal("fake.airline.flightNumber"),
+    $fake: z.literal("fake.airline.flightNumber"),
     options: AirlineFlightNumberOptions,
   }),
   z.object({
-    type: z.literal("fake.airline.recordLocator"),
+    $fake: z.literal("fake.airline.recordLocator"),
     options: AirlineRecordLocatorOptions,
   }),
   z.object({
-    type: z.literal("fake.airline.seat"),
+    $fake: z.literal("fake.airline.seat"),
     options: AirlineSeatOptions,
   }),
   z.object({
-    type: z.literal("fake.color.cmyk"),
+    $fake: z.literal("fake.color.cmyk"),
     options: ColorFormatOnlyOptions,
   }),
   z.object({
-    type: z.literal("fake.color.colorByCSSColorSpace"),
+    $fake: z.literal("fake.color.colorByCSSColorSpace"),
     options: ColorByCSSColorSpaceOptions,
   }),
   z.object({
-    type: z.literal("fake.color.hsl"),
+    $fake: z.literal("fake.color.hsl"),
     options: ColorHslOptions,
   }),
   z.object({
-    type: z.literal("fake.color.hwb"),
+    $fake: z.literal("fake.color.hwb"),
     options: ColorFormatOnlyOptions,
   }),
   z.object({
-    type: z.literal("fake.color.lab"),
+    $fake: z.literal("fake.color.lab"),
     options: ColorFormatOnlyOptions,
   }),
   z.object({
-    type: z.literal("fake.color.lch"),
+    $fake: z.literal("fake.color.lch"),
     options: ColorFormatOnlyOptions,
   }),
   z.object({
-    type: z.literal("fake.color.rgb"),
+    $fake: z.literal("fake.color.rgb"),
     options: ColorRgbOptions,
   }),
   z.object({
-    type: z.literal("fake.commerce.price"),
+    $fake: z.literal("fake.commerce.price"),
     options: CommercePriceOptions,
   }),
   z.object({
-    type: z.literal("fake.commerce.isbn"),
+    $fake: z.literal("fake.commerce.isbn"),
     options: CommerceIsbnOptions,
   }),
   z.object({
-    type: z.literal("fake.commerce.upc"),
+    $fake: z.literal("fake.commerce.upc"),
     options: CommerceUpcOptions,
   }),
   z.object({
-    type: z.literal("fake.datatype.boolean"),
+    $fake: z.literal("fake.datatype.boolean"),
     options: DatatypeBooleanOptions,
   }),
   z.object({
-    type: z.literal("fake.date.anytime"),
+    $fake: z.literal("fake.date.anytime"),
     options: DateRefDateOptions,
   }),
   z.object({
-    type: z.literal("fake.date.between"),
+    $fake: z.literal("fake.date.between"),
     options: DateBetweenOptions,
   }),
   z.object({
-    type: z.literal("fake.date.betweens"),
+    $fake: z.literal("fake.date.betweens"),
     options: DateBetweensOptions,
   }),
   z.object({
-    type: z.literal("fake.date.birthdate"),
+    $fake: z.literal("fake.date.birthdate"),
     options: DateBirthdateOptions,
   }),
   z.object({
-    type: z.literal("fake.date.future"),
+    $fake: z.literal("fake.date.future"),
     options: DateYearsOptions,
   }),
   z.object({
-    type: z.literal("fake.date.month"),
+    $fake: z.literal("fake.date.month"),
     options: DateNameOptions,
   }),
   z.object({
-    type: z.literal("fake.date.past"),
+    $fake: z.literal("fake.date.past"),
     options: DateYearsOptions,
   }),
   z.object({
-    type: z.literal("fake.date.recent"),
+    $fake: z.literal("fake.date.recent"),
     options: DateDaysOptions,
   }),
   z.object({
-    type: z.literal("fake.date.soon"),
+    $fake: z.literal("fake.date.soon"),
     options: DateDaysOptions,
   }),
   z.object({
-    type: z.literal("fake.date.weekday"),
+    $fake: z.literal("fake.date.weekday"),
     options: DateNameOptions,
   }),
   z.object({
-    type: z.literal("fake.finance.accountNumber"),
+    $fake: z.literal("fake.finance.accountNumber"),
     options: FinanceLengthOptions,
   }),
   z.object({
-    type: z.literal("fake.finance.amount"),
+    $fake: z.literal("fake.finance.amount"),
     options: FinanceAmountOptions,
   }),
   z.object({
-    type: z.literal("fake.finance.bic"),
+    $fake: z.literal("fake.finance.bic"),
     options: FinanceBicOptions,
   }),
   z.object({
-    type: z.literal("fake.finance.bitcoinAddress"),
+    $fake: z.literal("fake.finance.bitcoinAddress"),
     options: FinanceBitcoinAddressOptions,
   }),
   z.object({
-    type: z.literal("fake.finance.creditCardNumber"),
+    $fake: z.literal("fake.finance.creditCardNumber"),
     options: FinanceCreditCardNumberOptions,
   }),
   z.object({
-    type: z.literal("fake.finance.iban"),
+    $fake: z.literal("fake.finance.iban"),
     options: FinanceIbanOptions,
   }),
   z.object({
-    type: z.literal("fake.finance.pin"),
+    $fake: z.literal("fake.finance.pin"),
     options: FinanceLengthOptions,
   }),
   z.object({
-    type: z.literal("fake.git.commitDate"),
+    $fake: z.literal("fake.git.commitDate"),
     options: GitCommitDateOptions,
   }),
   z.object({
-    type: z.literal("fake.git.commitEntry"),
+    $fake: z.literal("fake.git.commitEntry"),
     options: GitCommitEntryOptions,
   }),
   z.object({
-    type: z.literal("fake.git.commitSha"),
+    $fake: z.literal("fake.git.commitSha"),
     options: GitCommitShaOptions,
   }),
   z.object({
-    type: z.literal("fake.image.dataUri"),
+    $fake: z.literal("fake.image.dataUri"),
     options: ImageDataUriOptions,
   }),
   z.object({
-    type: z.literal("fake.image.personPortrait"),
+    $fake: z.literal("fake.image.personPortrait"),
     options: ImagePersonPortraitOptions,
   }),
   z.object({
-    type: z.literal("fake.image.url"),
+    $fake: z.literal("fake.image.url"),
     options: ImageUrlOptions,
   }),
   z.object({
-    type: z.literal("fake.image.urlPicsumPhotos"),
+    $fake: z.literal("fake.image.urlPicsumPhotos"),
     options: ImageUrlPicsumPhotosOptions,
   }),
   z.object({
-    type: z.literal("fake.internet.displayName"),
+    $fake: z.literal("fake.internet.displayName"),
     options: InternetNameOptions,
   }),
   z.object({
-    type: z.literal("fake.internet.email"),
+    $fake: z.literal("fake.internet.email"),
     options: InternetEmailOptions,
   }),
   z.object({
-    type: z.literal("fake.internet.emoji"),
+    $fake: z.literal("fake.internet.emoji"),
     options: InternetEmojiOptions,
   }),
   z.object({
-    type: z.literal("fake.internet.exampleEmail"),
+    $fake: z.literal("fake.internet.exampleEmail"),
     options: InternetExampleEmailOptions,
   }),
   z.object({
-    type: z.literal("fake.internet.httpStatusCode"),
+    $fake: z.literal("fake.internet.httpStatusCode"),
     options: InternetHttpStatusCodeOptions,
   }),
   z.object({
-    type: z.literal("fake.internet.ipv4"),
+    $fake: z.literal("fake.internet.ipv4"),
     options: InternetIpv4Options,
   }),
   z.object({
-    type: z.literal("fake.internet.jwt"),
+    $fake: z.literal("fake.internet.jwt"),
     options: InternetJwtOptions,
   }),
   z.object({
-    type: z.literal("fake.internet.mac"),
+    $fake: z.literal("fake.internet.mac"),
     options: InternetMacOptions,
   }),
   z.object({
-    type: z.literal("fake.internet.password"),
+    $fake: z.literal("fake.internet.password"),
     options: InternetPasswordOptions,
   }),
   z.object({
-    type: z.literal("fake.internet.url"),
+    $fake: z.literal("fake.internet.url"),
     options: InternetUrlOptions,
   }),
   z.object({
-    type: z.literal("fake.internet.username"),
+    $fake: z.literal("fake.internet.username"),
     options: InternetNameOptions,
   }),
   z.object({
-    type: z.literal("fake.location.cardinalDirection"),
+    $fake: z.literal("fake.location.cardinalDirection"),
     options: LocationAbbreviatedOptions,
   }),
   z.object({
-    type: z.literal("fake.location.countryCode"),
+    $fake: z.literal("fake.location.countryCode"),
     options: LocationCountryCodeOptions,
   }),
   z.object({
-    type: z.literal("fake.location.direction"),
+    $fake: z.literal("fake.location.direction"),
     options: LocationAbbreviatedOptions,
   }),
   z.object({
-    type: z.literal("fake.location.latitude"),
+    $fake: z.literal("fake.location.latitude"),
     options: LocationCoordinateOptions,
   }),
   z.object({
-    type: z.literal("fake.location.longitude"),
+    $fake: z.literal("fake.location.longitude"),
     options: LocationCoordinateOptions,
   }),
   z.object({
-    type: z.literal("fake.location.nearbyGPSCoordinate"),
+    $fake: z.literal("fake.location.nearbyGPSCoordinate"),
     options: LocationNearbyGpsOptions,
   }),
   z.object({
-    type: z.literal("fake.location.ordinalDirection"),
+    $fake: z.literal("fake.location.ordinalDirection"),
     options: LocationAbbreviatedOptions,
   }),
   z.object({
-    type: z.literal("fake.location.state"),
+    $fake: z.literal("fake.location.state"),
     options: LocationAbbreviatedOptions,
   }),
   z.object({
-    type: z.literal("fake.location.streetAddress"),
+    $fake: z.literal("fake.location.streetAddress"),
     options: LocationStreetAddressOptions,
   }),
   z.object({
-    type: z.literal("fake.location.zipCode"),
+    $fake: z.literal("fake.location.zipCode"),
     options: LocationZipCodeOptions,
   }),
   z.object({
-    type: z.literal("fake.lorem.lines"),
+    $fake: z.literal("fake.lorem.lines"),
     options: CountOrRange,
   }),
   z.object({
-    type: z.literal("fake.lorem.paragraph"),
+    $fake: z.literal("fake.lorem.paragraph"),
     options: CountOrRange,
   }),
   z.object({
-    type: z.literal("fake.lorem.paragraphs"),
+    $fake: z.literal("fake.lorem.paragraphs"),
     options: LoremCountSeparatorOptions,
   }),
   z.object({
-    type: z.literal("fake.lorem.sentence"),
+    $fake: z.literal("fake.lorem.sentence"),
     options: CountOrRange,
   }),
   z.object({
-    type: z.literal("fake.lorem.sentences"),
+    $fake: z.literal("fake.lorem.sentences"),
     options: LoremCountSeparatorOptions,
   }),
   z.object({
-    type: z.literal("fake.lorem.slug"),
+    $fake: z.literal("fake.lorem.slug"),
     options: CountOrRange,
   }),
   z.object({
-    type: z.literal("fake.lorem.word"),
+    $fake: z.literal("fake.lorem.word"),
     options: LoremWordOptions,
   }),
   z.object({
-    type: z.literal("fake.lorem.words"),
+    $fake: z.literal("fake.lorem.words"),
     options: CountOrRange,
   }),
   z.object({
-    type: z.literal("fake.number.binary"),
+    $fake: z.literal("fake.number.binary"),
     options: NumberRadixOptions,
   }),
   z.object({
-    type: z.literal("fake.number.float"),
+    $fake: z.literal("fake.number.float"),
     options: NumberFloatOptions,
   }),
   z.object({
-    type: z.literal("fake.number.hex"),
+    $fake: z.literal("fake.number.hex"),
     options: NumberRadixOptions,
   }),
   z.object({
-    type: z.literal("fake.number.int"),
+    $fake: z.literal("fake.number.int"),
     options: NumberIntOptions,
   }),
   z.object({
-    type: z.literal("fake.number.octal"),
+    $fake: z.literal("fake.number.octal"),
     options: NumberRadixOptions,
   }),
   z.object({
-    type: z.literal("fake.number.romanNumeral"),
+    $fake: z.literal("fake.number.romanNumeral"),
     options: NumberRadixOptions,
   }),
   z.object({
-    type: z.literal("fake.person.firstName"),
+    $fake: z.literal("fake.person.firstName"),
     options: PersonSexType,
   }),
   z.object({
-    type: z.literal("fake.person.fullName"),
+    $fake: z.literal("fake.person.fullName"),
     options: PersonFullNameOptions,
   }),
   z.object({
-    type: z.literal("fake.person.lastName"),
+    $fake: z.literal("fake.person.lastName"),
     options: PersonSexType,
   }),
   z.object({
-    type: z.literal("fake.person.middleName"),
+    $fake: z.literal("fake.person.middleName"),
     options: PersonSexType,
   }),
   z.object({
-    type: z.literal("fake.person.prefix"),
+    $fake: z.literal("fake.person.prefix"),
     options: PersonSexType,
   }),
   z.object({
-    type: z.literal("fake.person.sexType"),
+    $fake: z.literal("fake.person.sexType"),
     options: PersonSexTypeOptions,
   }),
   z.object({
-    type: z.literal("fake.phone.number"),
+    $fake: z.literal("fake.phone.number"),
     options: PhoneNumberOptions,
   }),
   z.object({
-    type: z.literal("fake.string.alpha"),
+    $fake: z.literal("fake.string.alpha"),
     options: StringAlphaOptions,
   }),
   z.object({
-    type: z.literal("fake.string.alphanumeric"),
+    $fake: z.literal("fake.string.alphanumeric"),
     options: StringAlphaOptions,
   }),
   z.object({
-    type: z.literal("fake.string.binary"),
+    $fake: z.literal("fake.string.binary"),
     options: StringPrefixedOptions,
   }),
   z.object({
-    type: z.literal("fake.string.fromCharacters"),
+    $fake: z.literal("fake.string.fromCharacters"),
     options: StringFromCharactersOptions,
   }),
   z.object({
-    type: z.literal("fake.string.hexadecimal"),
+    $fake: z.literal("fake.string.hexadecimal"),
     options: StringHexadecimalOptions,
   }),
   z.object({
-    type: z.literal("fake.string.nanoid"),
+    $fake: z.literal("fake.string.nanoid"),
     options: CountOrRange,
   }),
   z.object({
-    type: z.literal("fake.string.numeric"),
+    $fake: z.literal("fake.string.numeric"),
     options: StringNumericOptions,
   }),
   z.object({
-    type: z.literal("fake.string.octal"),
+    $fake: z.literal("fake.string.octal"),
     options: StringPrefixedOptions,
   }),
   z.object({
-    type: z.literal("fake.string.sample"),
+    $fake: z.literal("fake.string.sample"),
     options: CountOrRange,
   }),
   z.object({
-    type: z.literal("fake.string.symbol"),
+    $fake: z.literal("fake.string.symbol"),
     options: CountOrRange,
   }),
   z.object({
-    type: z.literal("fake.string.ulid"),
+    $fake: z.literal("fake.string.ulid"),
     options: StringUlidOptions,
   }),
   z.object({
-    type: z.literal("fake.string.uuid"),
+    $fake: z.literal("fake.string.uuid"),
     options: StringUuidOptions,
   }),
   z.object({
-    type: z.literal("fake.word.adjective"),
+    $fake: z.literal("fake.word.adjective"),
     options: WordOptions,
   }),
   z.object({
-    type: z.literal("fake.word.adverb"),
+    $fake: z.literal("fake.word.adverb"),
     options: WordOptions,
   }),
   z.object({
-    type: z.literal("fake.word.conjunction"),
+    $fake: z.literal("fake.word.conjunction"),
     options: WordOptions,
   }),
   z.object({
-    type: z.literal("fake.word.interjection"),
+    $fake: z.literal("fake.word.interjection"),
     options: WordOptions,
   }),
   z.object({
-    type: z.literal("fake.word.noun"),
+    $fake: z.literal("fake.word.noun"),
     options: WordOptions,
   }),
   z.object({
-    type: z.literal("fake.word.preposition"),
+    $fake: z.literal("fake.word.preposition"),
     options: WordOptions,
   }),
   z.object({
-    type: z.literal("fake.word.sample"),
+    $fake: z.literal("fake.word.sample"),
     options: WordOptions,
   }),
   z.object({
-    type: z.literal("fake.word.verb"),
+    $fake: z.literal("fake.word.verb"),
     options: WordOptions,
   }),
   z.object({
-    type: z.literal("fake.word.words"),
+    $fake: z.literal("fake.word.words"),
     options: WordWordsOptions,
   }),
   z.object({
-    type: z.literal("fake.system.commonFileName"),
+    $fake: z.literal("fake.system.commonFileName"),
     options: z.string(),
   }),
   z.object({
-    type: z.literal("fake.system.cron"),
+    $fake: z.literal("fake.system.cron"),
     options: SystemCronOptions,
   }),
   z.object({
-    type: z.literal("fake.system.fileExt"),
+    $fake: z.literal("fake.system.fileExt"),
     options: z.string(),
   }),
   z.object({
-    type: z.literal("fake.system.fileName"),
+    $fake: z.literal("fake.system.fileName"),
     options: SystemFileNameOptions,
   }),
   z.object({
-    type: z.literal("fake.system.networkInterface"),
+    $fake: z.literal("fake.system.networkInterface"),
     options: SystemNetworkInterfaceOptions,
   }),
 ]);
