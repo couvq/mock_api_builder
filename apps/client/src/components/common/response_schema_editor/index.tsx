@@ -1,12 +1,9 @@
-import {
-  transpile,
-  type MockSchemaType,
-  type TranspiledSchema,
-} from "@mock-api-builder/schema";
+import type { MockSchemaType } from "@mock-api-builder/schema";
 import { Box, Button, Grid, Typography } from "@mui/material";
 import { useState } from "react";
 import SchemaEditor from "../schema_editor";
 import TreeEditor from "../tree_editor";
+import { safeTranspile, type Preview } from "./preview";
 
 // Floors the example response so the two panels stay the same height and never
 // collapse too small; the editable schema (SchemaEditor) fills to match.
@@ -31,16 +28,17 @@ const ResponseSchemaEditor = ({
   value,
   onChange,
 }: ResponseSchemaEditorProps) => {
-  const [exampleResponse, setExampleResponse] = useState<TranspiledSchema>(() =>
-    transpile(value),
+  const [preview, setPreview] = useState<Preview>(() =>
+    safeTranspile(value, {}),
   );
 
   const applyResponseSchema = (next: MockSchemaType) => {
     onChange(next);
-    setExampleResponse(transpile(next));
+    setPreview((prev) => safeTranspile(next, prev.data));
   };
 
-  const handleRegenerate = () => setExampleResponse(transpile(value));
+  const handleRegenerate = () =>
+    setPreview((prev) => safeTranspile(value, prev.data));
 
   return (
     <Grid container spacing={4} sx={{ mt: 2 }}>
@@ -68,9 +66,19 @@ const ResponseSchemaEditor = ({
             Regenerate
           </Button>
         </Box>
+        {preview.error && (
+          <Typography
+            role="alert"
+            color="error"
+            variant="body2"
+            sx={{ mb: 1, whiteSpace: "pre-wrap" }}
+          >
+            {preview.error}
+          </Typography>
+        )}
         <Box sx={exampleFillSx} role="region" aria-label="Example response">
           <TreeEditor
-            data={exampleResponse}
+            data={preview.data}
             viewOnly
             collapse={1}
             rootName="root"

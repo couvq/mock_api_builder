@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
+import { faker } from "@faker-js/faker";
 import { transpile } from "./transpiler.js";
-import { FakerType } from "./index.js";
+import { FakerDynamicSchema, FlatFakerType } from "./index.js";
+import { MockGenerationError, MockSchemaValidationError } from "./errors.js";
 
 type MockAirline = { name: string; iataCode: string };
 type MockAirplane = { name: string; iataTypeCode: string };
@@ -12,8 +14,12 @@ type MockChemicalElement = {
 };
 type MockUnit = { name: string; symbol: string };
 
+// A fixed date for the mocked faker.date.between; no flat faker type maps to it
+// (fake.date.between is dynamic-only), so it lives outside MOCK_FAKER_VALUES.
+const MOCK_DATE_BETWEEN = "2022-07-31T12:00:00.000Z";
+
 const MOCK_FAKER_VALUES: Record<
-  FakerType,
+  FlatFakerType,
   | string
   | MockAirline
   | MockAirplane
@@ -299,6 +305,8 @@ vi.mock("@faker-js/faker", () => {
         sample: () => MOCK_FAKER_VALUES["fake.string.sample"],
         symbol: () => MOCK_FAKER_VALUES["fake.string.symbol"],
         ulid: () => MOCK_FAKER_VALUES["fake.string.ulid"],
+        // fromCharacters has no flat form; reuse the alpha value for the dynamic test.
+        fromCharacters: () => MOCK_FAKER_VALUES["fake.string.alpha"],
       },
       internet: {
         displayName: () => MOCK_FAKER_VALUES["fake.internet.displayName"],
@@ -336,6 +344,8 @@ vi.mock("@faker-js/faker", () => {
         middleName: () => MOCK_FAKER_VALUES["fake.person.middleName"],
         prefix: () => MOCK_FAKER_VALUES["fake.person.prefix"],
         sex: () => MOCK_FAKER_VALUES["fake.person.sex"],
+        // sexType has no flat form; reuse the sex value for the dynamic test.
+        sexType: () => MOCK_FAKER_VALUES["fake.person.sex"],
         suffix: () => MOCK_FAKER_VALUES["fake.person.suffix"],
         zodiacSign: () => MOCK_FAKER_VALUES["fake.person.zodiacSign"],
       },
@@ -441,6 +451,11 @@ vi.mock("@faker-js/faker", () => {
       date: {
         anytime: () =>
           new Date(MOCK_FAKER_VALUES["fake.date.anytime"] as string),
+        between: () => new Date(MOCK_DATE_BETWEEN),
+        betweens: () => [
+          new Date(MOCK_FAKER_VALUES["fake.date.past"] as string),
+          new Date(MOCK_FAKER_VALUES["fake.date.future"] as string),
+        ],
         birthdate: () =>
           new Date(MOCK_FAKER_VALUES["fake.date.birthdate"] as string),
         future: () => new Date(MOCK_FAKER_VALUES["fake.date.future"] as string),
@@ -1198,13 +1213,13 @@ describe("transpiler", () => {
         MOCK_FAKER_VALUES["fake.number.float"],
       );
       expect(transpile("fake.number.binary")).toBe(
-        MOCK_FAKER_VALUES["fake.number.binary"],
+        `0b${MOCK_FAKER_VALUES["fake.number.binary"]}`,
       );
       expect(transpile("fake.number.hex")).toBe(
-        MOCK_FAKER_VALUES["fake.number.hex"],
+        `0x${MOCK_FAKER_VALUES["fake.number.hex"]}`,
       );
       expect(transpile("fake.number.octal")).toBe(
-        MOCK_FAKER_VALUES["fake.number.octal"],
+        `0o${MOCK_FAKER_VALUES["fake.number.octal"]}`,
       );
       expect(transpile("fake.number.romanNumeral")).toBe(
         MOCK_FAKER_VALUES["fake.number.romanNumeral"],
@@ -1368,6 +1383,918 @@ describe("transpiler", () => {
     });
   });
 
+  describe("dynamic faker values", () => {
+    it("rejects a { min, max } range where min is not less than max", () => {
+      const parse = (length: { min: number; max: number }) =>
+        FakerDynamicSchema.safeParse({
+          $fake: "fake.airline.flightNumber",
+          options: { length },
+        });
+
+      expect(parse({ min: 2, max: 5 }).success).toBe(true);
+
+      const reversed = parse({ min: 5, max: 2 });
+      expect(reversed.success).toBe(false);
+      expect(JSON.stringify(reversed.error?.issues)).toContain(
+        "min must be < max",
+      );
+
+      expect(parse({ min: 3, max: 3 }).success).toBe(false);
+    });
+
+    it("transpiles a dynamic faker type with options at the root", () => {
+      expect(
+        transpile({
+          $fake: "fake.airline.flightNumber",
+          options: { length: 3, addLeadingZeros: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.airline.flightNumber"]);
+    });
+
+    it("transpiles a dynamic faker type nested in an object", () => {
+      expect(
+        transpile({
+          flight: { $fake: "fake.airline.flightNumber", options: {} },
+        }),
+      ).toEqual({
+        flight: MOCK_FAKER_VALUES["fake.airline.flightNumber"],
+      });
+    });
+
+    it("transpiles a dynamic recordLocator with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.airline.recordLocator",
+          options: { allowNumerics: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.airline.recordLocator"]);
+    });
+
+    it("transpiles a dynamic seat with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.airline.seat",
+          options: { aircraftType: "widebody" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.airline.seat"]);
+    });
+
+    it("transpiles a dynamic color.cmyk with options", () => {
+      expect(
+        transpile({ $fake: "fake.color.cmyk", options: { format: "css" } }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.color.cmyk"]);
+    });
+
+    it("transpiles a dynamic color.colorByCSSColorSpace with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.color.colorByCSSColorSpace",
+          options: { format: "decimal", space: "display-p3" },
+        }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.color.colorByCSSColorSpace"]);
+    });
+
+    it("transpiles a dynamic color.hsl with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.color.hsl",
+          options: { format: "css", includeAlpha: true },
+        }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.color.hsl"]);
+    });
+
+    it("transpiles a dynamic color.hwb with options", () => {
+      expect(
+        transpile({ $fake: "fake.color.hwb", options: { format: "binary" } }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.color.hwb"]);
+    });
+
+    it("transpiles a dynamic color.lab with options", () => {
+      expect(
+        transpile({ $fake: "fake.color.lab", options: { format: "decimal" } }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.color.lab"]);
+    });
+
+    it("transpiles a dynamic color.lch with options", () => {
+      expect(transpile({ $fake: "fake.color.lch", options: {} })).toEqual(
+        MOCK_FAKER_VALUES["fake.color.lch"],
+      );
+    });
+
+    it("transpiles a dynamic color.rgb with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.color.rgb",
+          options: { prefix: "#", casing: "lower", format: "hex" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.color.rgb"]);
+    });
+
+    it("transpiles a dynamic commerce.price with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.commerce.price",
+          options: { min: 10, max: 100, dec: 2, symbol: "$" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.commerce.price"]);
+    });
+
+    it("transpiles a dynamic commerce.isbn with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.commerce.isbn",
+          options: { variant: 13, separator: "-" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.commerce.isbn"]);
+    });
+
+    it("transpiles a dynamic commerce.upc with options", () => {
+      expect(
+        transpile({ $fake: "fake.commerce.upc", options: { prefix: "00" } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.commerce.upc"]);
+    });
+
+    it("transpiles a dynamic datatype.boolean with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.datatype.boolean",
+          options: { probability: 0.7 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.datatype.boolean"]);
+    });
+
+    it("transpiles a dynamic date.anytime with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.date.anytime",
+          options: { refDate: "2022-01-01T00:00:00.000Z" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.anytime"]);
+    });
+
+    it("transpiles a dynamic date.between with required from/to", () => {
+      expect(
+        transpile({
+          $fake: "fake.date.between",
+          options: { from: "2022-01-01", to: "2022-12-31" },
+        }),
+      ).toBe(MOCK_DATE_BETWEEN);
+    });
+
+    it("transpiles a dynamic date.betweens into an array of ISO strings", () => {
+      expect(
+        transpile({
+          $fake: "fake.date.betweens",
+          options: { from: "2022-01-01", to: "2022-12-31", count: 2 },
+        }),
+      ).toEqual([
+        MOCK_FAKER_VALUES["fake.date.past"],
+        MOCK_FAKER_VALUES["fake.date.future"],
+      ]);
+    });
+
+    it("transpiles a dynamic date.birthdate with mode/min/max", () => {
+      expect(
+        transpile({
+          $fake: "fake.date.birthdate",
+          options: { mode: "age", min: 18, max: 65 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.birthdate"]);
+    });
+
+    it("transpiles a dynamic date.future with options", () => {
+      expect(
+        transpile({ $fake: "fake.date.future", options: { years: 5 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.future"]);
+    });
+
+    it("transpiles a dynamic date.month with options", () => {
+      expect(
+        transpile({ $fake: "fake.date.month", options: { abbreviated: true } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.month"]);
+    });
+
+    it("transpiles a dynamic date.past with options", () => {
+      expect(
+        transpile({ $fake: "fake.date.past", options: { years: 10 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.past"]);
+    });
+
+    it("transpiles a dynamic date.recent with options", () => {
+      expect(
+        transpile({ $fake: "fake.date.recent", options: { days: 7 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.recent"]);
+    });
+
+    it("transpiles a dynamic date.soon with options", () => {
+      expect(transpile({ $fake: "fake.date.soon", options: { days: 3 } })).toBe(
+        MOCK_FAKER_VALUES["fake.date.soon"],
+      );
+    });
+
+    it("transpiles a dynamic date.weekday with options", () => {
+      expect(
+        transpile({ $fake: "fake.date.weekday", options: { context: true } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.date.weekday"]);
+    });
+
+    it("transpiles a dynamic finance.accountNumber with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.finance.accountNumber",
+          options: { length: 10 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.accountNumber"]);
+    });
+
+    it("transpiles a dynamic finance.amount with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.finance.amount",
+          options: {
+            min: 10,
+            max: 1000,
+            dec: 2,
+            symbol: "$",
+            autoFormat: true,
+          },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.amount"]);
+    });
+
+    it("transpiles a dynamic finance.bic with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.finance.bic",
+          options: { includeBranchCode: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.bic"]);
+    });
+
+    it("transpiles a dynamic finance.bitcoinAddress with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.finance.bitcoinAddress",
+          options: { type: "segwit", network: "mainnet" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.bitcoinAddress"]);
+    });
+
+    it("transpiles a dynamic finance.creditCardNumber with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.finance.creditCardNumber",
+          options: { issuer: "visa" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.creditCardNumber"]);
+    });
+
+    it("transpiles a dynamic finance.iban with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.finance.iban",
+          options: { formatted: true, countryCode: "DE" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.iban"]);
+    });
+
+    it("transpiles a dynamic finance.pin with options", () => {
+      expect(
+        transpile({ $fake: "fake.finance.pin", options: { length: 6 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.finance.pin"]);
+    });
+
+    it("transpiles a dynamic git.commitDate with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.git.commitDate",
+          options: { refDate: "2022-11-07T00:00:00.000Z" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.git.commitDate"]);
+    });
+
+    it("transpiles a dynamic git.commitEntry with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.git.commitEntry",
+          options: { merge: false, eol: "LF" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.git.commitEntry"]);
+    });
+
+    it("transpiles a dynamic git.commitSha with options", () => {
+      expect(
+        transpile({ $fake: "fake.git.commitSha", options: { length: 7 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.git.commitSha"]);
+    });
+
+    it("transpiles a dynamic image.dataUri with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.image.dataUri",
+          options: { width: 100, height: 100, type: "svg-base64" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.image.dataUri"]);
+    });
+
+    it("transpiles a dynamic image.personPortrait with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.image.personPortrait",
+          options: { sex: "female", size: 256 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.image.personPortrait"]);
+    });
+
+    it("transpiles a dynamic image.url with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.image.url",
+          options: { width: 640, height: 480 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.image.url"]);
+    });
+
+    it("transpiles a dynamic image.urlPicsumPhotos with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.image.urlPicsumPhotos",
+          options: { width: 200, height: 200, grayscale: true, blur: 5 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.image.urlPicsumPhotos"]);
+    });
+
+    it("transpiles a dynamic internet.displayName with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.internet.displayName",
+          options: { firstName: "Ada", lastName: "Lovelace" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.displayName"]);
+    });
+
+    it("transpiles a dynamic internet.email with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.internet.email",
+          options: { provider: "example.com", allowSpecialCharacters: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.email"]);
+    });
+
+    it("transpiles a dynamic internet.emoji with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.internet.emoji",
+          options: { types: ["smiley", "nature"] },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.emoji"]);
+    });
+
+    it("transpiles a dynamic internet.exampleEmail with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.internet.exampleEmail",
+          options: { firstName: "Ada", allowSpecialCharacters: false },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.exampleEmail"]);
+    });
+
+    it("transpiles a dynamic internet.httpStatusCode with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.internet.httpStatusCode",
+          options: { types: ["success", "redirection"] },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.httpStatusCode"]);
+    });
+
+    it("transpiles a dynamic internet.ipv4 with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.internet.ipv4",
+          options: { network: "private-a" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.ipv4"]);
+    });
+
+    it("transpiles a dynamic internet.jwt with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.internet.jwt",
+          options: { header: { alg: "HS256" }, payload: { sub: "123" } },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.jwt"]);
+    });
+
+    it("transpiles a dynamic internet.mac with options", () => {
+      expect(
+        transpile({ $fake: "fake.internet.mac", options: { separator: "-" } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.mac"]);
+    });
+
+    it("transpiles a dynamic internet.password with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.internet.password",
+          options: { length: 20, memorable: true, prefix: "pw_" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.password"]);
+    });
+
+    it("transpiles a dynamic internet.url with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.internet.url",
+          options: { appendSlash: true, protocol: "http" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.url"]);
+    });
+
+    it("transpiles a dynamic internet.username with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.internet.username",
+          options: { firstName: "Ada", lastName: "Lovelace" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.internet.username"]);
+    });
+
+    it("transpiles a dynamic location.cardinalDirection with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.location.cardinalDirection",
+          options: { abbreviated: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.cardinalDirection"]);
+    });
+
+    it("transpiles a dynamic location.countryCode with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.location.countryCode",
+          options: { variant: "alpha-3" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.countryCode"]);
+    });
+
+    it("transpiles a dynamic location.direction with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.location.direction",
+          options: { abbreviated: false },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.direction"]);
+    });
+
+    it("transpiles a dynamic location.latitude with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.location.latitude",
+          options: { min: -45, max: 45, precision: 4 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.latitude"]);
+    });
+
+    it("transpiles a dynamic location.longitude with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.location.longitude",
+          options: { min: -90, max: 90, precision: 4 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.longitude"]);
+    });
+
+    it("transpiles a dynamic location.nearbyGPSCoordinate with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.location.nearbyGPSCoordinate",
+          options: { origin: [40, -70], radius: 5, isMetric: true },
+        }),
+      ).toEqual(MOCK_FAKER_VALUES["fake.location.nearbyGPSCoordinate"]);
+    });
+
+    it("transpiles a dynamic location.ordinalDirection with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.location.ordinalDirection",
+          options: { abbreviated: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.ordinalDirection"]);
+    });
+
+    it("transpiles a dynamic location.state with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.location.state",
+          options: { abbreviated: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.state"]);
+    });
+
+    it("transpiles a dynamic location.streetAddress with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.location.streetAddress",
+          options: { useFullAddress: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.streetAddress"]);
+    });
+
+    it("transpiles a dynamic location.zipCode with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.location.zipCode",
+          options: { state: "CA", format: "#####" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.location.zipCode"]);
+    });
+
+    it("transpiles a dynamic lorem.lines with a count", () => {
+      expect(transpile({ $fake: "fake.lorem.lines", options: 3 })).toBe(
+        MOCK_FAKER_VALUES["fake.lorem.lines"],
+      );
+    });
+
+    it("transpiles a dynamic lorem.paragraph with a range", () => {
+      expect(
+        transpile({
+          $fake: "fake.lorem.paragraph",
+          options: { min: 2, max: 5 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.lorem.paragraph"]);
+    });
+
+    it("transpiles a dynamic lorem.paragraphs with a count and separator", () => {
+      expect(
+        transpile({
+          $fake: "fake.lorem.paragraphs",
+          options: { count: 3, separator: "\n\n" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.lorem.paragraphs"]);
+    });
+
+    it("transpiles a dynamic lorem.sentence with a count", () => {
+      expect(transpile({ $fake: "fake.lorem.sentence", options: 8 })).toBe(
+        MOCK_FAKER_VALUES["fake.lorem.sentence"],
+      );
+    });
+
+    it("transpiles a dynamic lorem.sentences with a count and separator", () => {
+      expect(
+        transpile({
+          $fake: "fake.lorem.sentences",
+          options: { count: { min: 2, max: 4 }, separator: " " },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.lorem.sentences"]);
+    });
+
+    it("transpiles a dynamic lorem.slug with a count", () => {
+      expect(transpile({ $fake: "fake.lorem.slug", options: 4 })).toBe(
+        MOCK_FAKER_VALUES["fake.lorem.slug"],
+      );
+    });
+
+    it("transpiles a dynamic lorem.word with length and strategy", () => {
+      expect(
+        transpile({
+          $fake: "fake.lorem.word",
+          options: { length: 5, strategy: "closest" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.lorem.word"]);
+    });
+
+    it("transpiles a dynamic lorem.words with a range", () => {
+      expect(
+        transpile({
+          $fake: "fake.lorem.words",
+          options: { min: 3, max: 8 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.lorem.words"]);
+    });
+
+    it("transpiles a dynamic number.binary with a range", () => {
+      expect(
+        transpile({
+          $fake: "fake.number.binary",
+          options: { min: 0, max: 255 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.binary"]);
+    });
+
+    it("transpiles a dynamic number.float with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.number.float",
+          options: { min: 0, max: 100, fractionDigits: 2 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.float"]);
+    });
+
+    it("transpiles a dynamic number.hex with a range", () => {
+      expect(
+        transpile({
+          $fake: "fake.number.hex",
+          options: { min: 0, max: 65535 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.hex"]);
+    });
+
+    it("transpiles a dynamic number.int with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.number.int",
+          options: { min: 1, max: 100, multipleOf: 5 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.int"]);
+    });
+
+    it("transpiles a dynamic number.int from a bare number", () => {
+      expect(transpile({ $fake: "fake.number.int", options: 50 })).toBe(
+        MOCK_FAKER_VALUES["fake.number.int"],
+      );
+    });
+
+    it("transpiles a dynamic number.octal with a range", () => {
+      expect(
+        transpile({
+          $fake: "fake.number.octal",
+          options: { min: 0, max: 511 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.octal"]);
+    });
+
+    it("transpiles a dynamic number.romanNumeral with a range", () => {
+      expect(
+        transpile({
+          $fake: "fake.number.romanNumeral",
+          options: { min: 1, max: 1000 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.number.romanNumeral"]);
+    });
+
+    it("transpiles a dynamic person.firstName with a sex", () => {
+      expect(
+        transpile({ $fake: "fake.person.firstName", options: "female" }),
+      ).toBe(MOCK_FAKER_VALUES["fake.person.firstName"]);
+    });
+
+    it("transpiles a dynamic person.fullName with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.person.fullName",
+          options: { firstName: "Ada", sex: "female" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.person.fullName"]);
+    });
+
+    it("transpiles a dynamic person.lastName with a sex", () => {
+      expect(
+        transpile({ $fake: "fake.person.lastName", options: "male" }),
+      ).toBe(MOCK_FAKER_VALUES["fake.person.lastName"]);
+    });
+
+    it("transpiles a dynamic person.middleName with a sex", () => {
+      expect(
+        transpile({ $fake: "fake.person.middleName", options: "generic" }),
+      ).toBe(MOCK_FAKER_VALUES["fake.person.middleName"]);
+    });
+
+    it("transpiles a dynamic person.prefix with a sex", () => {
+      expect(
+        transpile({ $fake: "fake.person.prefix", options: "female" }),
+      ).toBe(MOCK_FAKER_VALUES["fake.person.prefix"]);
+    });
+
+    it("transpiles a dynamic person.sexType with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.person.sexType",
+          options: { includeGeneric: true },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.person.sex"]);
+    });
+
+    it("transpiles a dynamic phone.number with a style", () => {
+      expect(
+        transpile({
+          $fake: "fake.phone.number",
+          options: { style: "international" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.phone.number"]);
+    });
+
+    it("transpiles a dynamic string.alpha with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.string.alpha",
+          options: { length: 10, casing: "upper", exclude: ["A", "E"] },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.alpha"]);
+    });
+
+    it("transpiles a dynamic string.alphanumeric with a bare length", () => {
+      expect(
+        transpile({ $fake: "fake.string.alphanumeric", options: 12 }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.alphanumeric"]);
+    });
+
+    it("transpiles a dynamic string.binary with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.string.binary",
+          options: { length: 8, prefix: "0b" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.binary"]);
+    });
+
+    it("transpiles a dynamic string.fromCharacters with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.string.fromCharacters",
+          options: { characters: "abc123", length: { min: 4, max: 8 } },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.alpha"]);
+    });
+
+    it("transpiles a dynamic string.hexadecimal with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.string.hexadecimal",
+          options: { length: 16, casing: "lower", prefix: "0x" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.hexadecimal"]);
+    });
+
+    it("transpiles a dynamic string.nanoid with a length", () => {
+      expect(transpile({ $fake: "fake.string.nanoid", options: 21 })).toBe(
+        MOCK_FAKER_VALUES["fake.string.nanoid"],
+      );
+    });
+
+    it("transpiles a dynamic string.numeric with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.string.numeric",
+          options: { length: 6, allowLeadingZeros: false, exclude: "0" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.numeric"]);
+    });
+
+    it("transpiles a dynamic string.octal with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.string.octal",
+          options: { length: 8, prefix: "0o" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.octal"]);
+    });
+
+    it("transpiles a dynamic string.sample with a range", () => {
+      expect(
+        transpile({
+          $fake: "fake.string.sample",
+          options: { min: 5, max: 10 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.sample"]);
+    });
+
+    it("transpiles a dynamic string.symbol with a length", () => {
+      expect(transpile({ $fake: "fake.string.symbol", options: 5 })).toBe(
+        MOCK_FAKER_VALUES["fake.string.symbol"],
+      );
+    });
+
+    it("transpiles a dynamic string.ulid with a refDate", () => {
+      expect(
+        transpile({
+          $fake: "fake.string.ulid",
+          options: { refDate: "2024-01-01T00:00:00.000Z" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.ulid"]);
+    });
+
+    it("transpiles a dynamic string.uuid with a version", () => {
+      expect(
+        transpile({ $fake: "fake.string.uuid", options: { version: 4 } }),
+      ).toBe(MOCK_FAKER_VALUES["fake.string.uuid"]);
+    });
+
+    it("transpiles a dynamic word.adjective with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.word.adjective",
+          options: { length: { min: 3, max: 8 }, strategy: "closest" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.adjective"]);
+    });
+
+    it("transpiles a dynamic word.adverb with a bare length", () => {
+      expect(transpile({ $fake: "fake.word.adverb", options: 5 })).toBe(
+        MOCK_FAKER_VALUES["fake.word.adverb"],
+      );
+    });
+
+    it("transpiles a dynamic word.conjunction with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.word.conjunction",
+          options: { strategy: "longest" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.conjunction"]);
+    });
+
+    it("transpiles a dynamic word.interjection with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.word.interjection",
+          options: { length: 6 },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.interjection"]);
+    });
+
+    it("transpiles a dynamic word.noun with a bare length", () => {
+      expect(transpile({ $fake: "fake.word.noun", options: 7 })).toBe(
+        MOCK_FAKER_VALUES["fake.word.noun"],
+      );
+    });
+
+    it("transpiles a dynamic word.preposition with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.word.preposition",
+          options: { strategy: "shortest" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.preposition"]);
+    });
+
+    it("transpiles a dynamic word.sample with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.word.sample",
+          options: { strategy: "any-length" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.sample"]);
+    });
+
+    it("transpiles a dynamic word.verb with a bare length", () => {
+      expect(transpile({ $fake: "fake.word.verb", options: 4 })).toBe(
+        MOCK_FAKER_VALUES["fake.word.verb"],
+      );
+    });
+
+    it("transpiles a dynamic word.words with a count", () => {
+      expect(
+        transpile({
+          $fake: "fake.word.words",
+          options: { count: { min: 3, max: 5 } },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.word.words"]);
+    });
+
+    it("transpiles a dynamic system.commonFileName with an extension", () => {
+      expect(
+        transpile({ $fake: "fake.system.commonFileName", options: "txt" }),
+      ).toBe(MOCK_FAKER_VALUES["fake.system.commonFileName"]);
+    });
+
+    it("transpiles a dynamic system.cron with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.system.cron",
+          options: { includeYear: true, includeNonStandard: false },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.system.cron"]);
+    });
+
+    it("transpiles a dynamic system.fileExt with a mime type", () => {
+      expect(
+        transpile({
+          $fake: "fake.system.fileExt",
+          options: "application/json",
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.system.fileExt"]);
+    });
+
+    it("transpiles a dynamic system.fileName with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.system.fileName",
+          options: { extensionCount: { min: 1, max: 3 } },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.system.fileName"]);
+    });
+
+    it("transpiles a dynamic system.networkInterface with options", () => {
+      expect(
+        transpile({
+          $fake: "fake.system.networkInterface",
+          options: { interfaceType: "wl", interfaceSchema: "mac" },
+        }),
+      ).toBe(MOCK_FAKER_VALUES["fake.system.networkInterface"]);
+    });
+  });
+
   describe("objects", () => {
     it("transpiles an object mixing plain primitives and faker types", () => {
       expect(
@@ -1422,11 +2349,51 @@ describe("transpiler", () => {
   });
 
   describe("invalid input", () => {
-    it("returns an empty object when schema parsing fails", () => {
-      vi.spyOn(console, "error").mockImplementation(() => {});
-
+    it("throws MockSchemaValidationError when schema parsing fails", () => {
       // null is not a supported mock schema value
-      expect(transpile(null as never)).toEqual({});
+      expect(() => transpile(null as never)).toThrow(MockSchemaValidationError);
+    });
+
+    it("throws on a dynamic directive with an unknown option key, pointing at the field", () => {
+      let error: unknown;
+      try {
+        transpile({
+          flight: {
+            $fake: "fake.airline.flightNumber",
+            options: { lenght: 3 } as never,
+          },
+        });
+      } catch (caught) {
+        error = caught;
+      }
+
+      expect(error).toBeInstanceOf(MockSchemaValidationError);
+      const validationError = error as MockSchemaValidationError;
+      expect(validationError.issues[0]?.path).toEqual(["flight", "options"]);
+      expect(validationError.message).toContain("lenght");
+    });
+
+    it("throws on a dynamic directive with an unknown type", () => {
+      expect(() =>
+        transpile({ $fake: "fake.not.real", options: {} } as never),
+      ).toThrow(MockSchemaValidationError);
+    });
+
+    it("throws on a dynamic directive missing a required option", () => {
+      // date.between requires `from` and `to`.
+      expect(() =>
+        transpile({ $fake: "fake.date.between", options: {} } as never),
+      ).toThrow(MockSchemaValidationError);
+    });
+
+    it("throws MockGenerationError when the generator throws at runtime", () => {
+      vi.spyOn(faker.airline, "flightNumber").mockImplementationOnce(() => {
+        throw new Error("faker rejected the options");
+      });
+
+      expect(() =>
+        transpile({ $fake: "fake.airline.flightNumber", options: {} }),
+      ).toThrow(MockGenerationError);
     });
   });
 });

@@ -34,10 +34,13 @@ describe("getFakerCompletions", () => {
     const result = getFakerCompletions('  "name": "fake.person');
 
     expect(result?.typed).toBe("fake.person");
-    expect(result?.items).toContainEqual({
-      type: "fake.person.firstName",
-      description: FAKER_DESCRIPTIONS["fake.person.firstName"],
-    });
+    expect(result?.items).toContainEqual(
+      expect.objectContaining({
+        type: "fake.person.firstName",
+        form: "flat",
+        description: FAKER_DESCRIPTIONS["fake.person.firstName"],
+      }),
+    );
     // Scoped to the person module.
     expect(
       result?.items.every((item) => item.type.startsWith("fake.person")),
@@ -47,6 +50,35 @@ describe("getFakerCompletions", () => {
   it("offers every type once 'fake.' is typed", () => {
     const result = getFakerCompletions('"fake.');
     expect(result?.items.length).toBeGreaterThan(200);
+  });
+
+  // Option-bearing types get a second, object-form suggestion so the editor can
+  // scaffold the `{ $fake, options }` directive.
+  it("adds an object form for an option-bearing type", () => {
+    const result = getFakerCompletions('  "name": "fake.person.firstName');
+
+    const flat = result?.items.find(
+      (item) => item.type === "fake.person.firstName" && item.form === "flat",
+    );
+    const dynamic = result?.items.find(
+      (item) =>
+        item.type === "fake.person.firstName" && item.form === "dynamic",
+    );
+
+    expect(flat?.hasOptions).toBe(true);
+    expect(dynamic).toBeDefined();
+  });
+
+  // Dynamic-only types (no flat string form) are reachable only as object forms
+  // and still carry a description.
+  it("surfaces dynamic-only types with a description", () => {
+    const result = getFakerCompletions('  "when": "fake.date.b');
+
+    const between = result?.items.find(
+      (item) => item.type === "fake.date.between",
+    );
+    expect(between).toMatchObject({ form: "dynamic" });
+    expect(between?.description.length).toBeGreaterThan(0);
   });
 });
 
@@ -61,15 +93,23 @@ describe("useFakerCompletions", () => {
     monacoStub = {
       languages: {
         registerCompletionItemProvider,
-        CompletionItemKind: { Value: 12 },
+        CompletionItemKind: { Value: 12, Snippet: 27 },
+        CompletionItemInsertTextRule: { InsertAsSnippet: 4 },
       },
     } as unknown as NonNullable<ReturnType<typeof useMonaco>>;
+  });
+
+  // A Monaco model stub: `getValueInRange` yields the line up to the cursor,
+  // `getLineContent` the whole line (used to swallow a trailing closing quote).
+  const model = (lineUpToCursor: string, fullLine = lineUpToCursor) => ({
+    getValueInRange: () => lineUpToCursor,
+    getLineContent: () => fullLine,
   });
 
   const provider = () =>
     registerCompletionItemProvider.mock.calls[0][1] as {
       provideCompletionItems: (
-        model: { getValueInRange: () => string },
+        model: { getValueInRange: () => string; getLineContent: () => string },
         position: { lineNumber: number; column: number },
       ) => { suggestions: Record<string, unknown>[]; incomplete?: boolean };
     };
@@ -94,12 +134,12 @@ describe("useFakerCompletions", () => {
     expect(dispose).toHaveBeenCalled();
   });
 
-  it("maps faker completions to Monaco suggestions over the typed range", () => {
+  it("maps the flat form to a string suggestion over the typed range", () => {
     vi.mocked(useMonaco).mockReturnValue(monacoStub);
     renderHook(() => useFakerCompletions());
 
     const { suggestions } = provider().provideCompletionItems(
-      { getValueInRange: () => '  "name": "fake.person' },
+      model('  "name": "fake.person'),
       { lineNumber: 1, column: 23 },
     );
 
@@ -108,9 +148,50 @@ describe("useFakerCompletions", () => {
     );
     expect(firstName).toMatchObject({
       insertText: "fake.person.firstName",
-      documentation: { value: FAKER_DESCRIPTIONS["fake.person.firstName"] },
+      // firstName takes a sex option, so it advertises the object form.
+      detail: "Faker type · supports options",
+      documentation: {
+        value: expect.stringContaining(
+          FAKER_DESCRIPTIONS["fake.person.firstName"],
+        ),
+      },
       // column (23) minus the length of "fake.person" (11).
       range: { startColumn: 12, endColumn: 23 },
+    });
+  });
+
+  it("maps the object form to a snippet, with a body matching the options shape", () => {
+    vi.mocked(useMonaco).mockReturnValue(monacoStub);
+    renderHook(() => useFakerCompletions());
+
+    const { suggestions } = provider().provideCompletionItems(
+      model('  "name": "fake.person', '  "name": "fake.person"'),
+      { lineNumber: 1, column: 23 },
+    );
+
+    // fullName's options is a keyed object → `{ $0 }` so the cursor lands
+    // inside, ready for the schema's option-key completions.
+    const objectForm = suggestions.find(
+      (s) => s.label === "fake.person.fullName { … }",
+    );
+    expect(objectForm).toMatchObject({
+      insertText: '{ "\\$fake": "fake.person.fullName", "options": { $0 } }',
+      kind: 27,
+      insertTextRules: 4,
+      filterText: "fake.person.fullName",
+      detail: "Faker type · with options",
+      // Opening quote (col 11) through the swallowed closing quote (col 24).
+      range: { startColumn: 11, endColumn: 24 },
+    });
+
+    // firstName's options is a bare sex value → a plain `$0` placeholder, since
+    // an empty `{}` would fail validation.
+    const scalarForm = suggestions.find(
+      (s) => s.label === "fake.person.firstName { … }",
+    );
+    expect(scalarForm).toMatchObject({
+      insertText: '{ "\\$fake": "fake.person.firstName", "options": $0 }',
+      range: { startColumn: 11, endColumn: 24 },
     });
   });
 
@@ -119,7 +200,7 @@ describe("useFakerCompletions", () => {
     renderHook(() => useFakerCompletions());
 
     const { suggestions } = provider().provideCompletionItems(
-      { getValueInRange: () => '  "name": "hello' },
+      model('  "name": "hello'),
       { lineNumber: 1, column: 17 },
     );
 
@@ -134,13 +215,13 @@ describe("useFakerCompletions", () => {
     renderHook(() => useFakerCompletions());
 
     const matched = provider().provideCompletionItems(
-      { getValueInRange: () => '  "name": "fake.person' },
+      model('  "name": "fake.person'),
       { lineNumber: 1, column: 23 },
     );
-    const empty = provider().provideCompletionItems(
-      { getValueInRange: () => '  "name": "' },
-      { lineNumber: 1, column: 12 },
-    );
+    const empty = provider().provideCompletionItems(model('  "name": "'), {
+      lineNumber: 1,
+      column: 12,
+    });
 
     expect(matched.incomplete).toBe(true);
     expect(empty.incomplete).toBe(true);
