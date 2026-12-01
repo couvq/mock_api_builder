@@ -1384,7 +1384,7 @@ describe("transpiler", () => {
   });
 
   describe("dynamic faker values", () => {
-    it("rejects a { min, max } range where min is not less than max", () => {
+    it("rejects a { min, max } range where min is greater than max", () => {
       const parse = (length: { min: number; max: number }) =>
         FakerDynamicSchema.safeParse({
           $fake: "fake.airline.flightNumber",
@@ -1396,10 +1396,12 @@ describe("transpiler", () => {
       const reversed = parse({ min: 5, max: 2 });
       expect(reversed.success).toBe(false);
       expect(JSON.stringify(reversed.error?.issues)).toContain(
-        "min must be < max",
+        "min must be <= max",
       );
 
-      expect(parse({ min: 3, max: 3 }).success).toBe(false);
+      // The shared CountOrRange allows min === max; the stricter min < max
+      // check lives on the array length schema instead.
+      expect(parse({ min: 3, max: 3 }).success).toBe(true);
     });
 
     it("transpiles a dynamic faker type with options at the root", () => {

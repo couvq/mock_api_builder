@@ -10,7 +10,7 @@ import { z } from "zod";
 //
 // A positive-integer count, or an inclusive { min, max } range of them.
 // Mirrors faker's `NumberOrRange`.
-const CountOrRange = z.union([
+export const CountOrRange = z.union([
   z.number().int().positive(),
   z
     .object({
@@ -18,7 +18,7 @@ const CountOrRange = z.union([
       max: z.number().int().positive(),
     })
     .strict()
-    .refine((r) => r.min < r.max, { message: "min must be < max" }),
+    .refine((r) => r.min <= r.max, { message: "min must be <= max" }),
 ]);
 
 // fake.airline.flightNumber(options) — https://fakerjs.dev/api/airline.html#flightnumber
