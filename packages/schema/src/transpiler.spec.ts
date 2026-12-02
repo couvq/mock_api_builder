@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { faker } from "@faker-js/faker";
 import { transpile } from "./transpiler.js";
-import { FakerDynamicSchema, FlatFakerType } from "./index.js";
+import {
+  FakerDynamicSchema,
+  FlatFakerType,
+  MockSchemaType,
+  MockSchemaValueType,
+} from "./index.js";
 import { MockGenerationError, MockSchemaValidationError } from "./errors.js";
 
 type MockAirline = { name: string; iataCode: string };
@@ -2338,6 +2343,16 @@ describe("transpiler", () => {
   });
 
   describe("arrays", () => {
+    const DYNAMIC_ARRAY_TEST_LENGTH = 4;
+    const CUSTOM_OBJECT_SCHEMA: MockSchemaType = {
+      id: "fake.string.uuid",
+      name: "fake.person.fullName",
+      location: {
+        city: "fake.location.city",
+        countery: "fake.location.country",
+      },
+    };
+
     it("transpiles arrays of plain primitives", () => {
       expect(transpile(["a", 1, false])).toEqual(["a", 1, false]);
     });
@@ -2347,6 +2362,74 @@ describe("transpiler", () => {
         MOCK_FAKER_VALUES["fake.person.firstName"],
         "literal",
       ]);
+    });
+
+    it("transpiles dynamic arrays with simple map schemas", () => {
+      const PRIMITIVE_MAP_SCHEMA = 0;
+      const mockSchema: MockSchemaType = {
+        $type: "array",
+        options: {
+          length: DYNAMIC_ARRAY_TEST_LENGTH,
+        },
+        mapSchema: PRIMITIVE_MAP_SCHEMA,
+      };
+
+      const expectedResult = Array.from({
+        length: DYNAMIC_ARRAY_TEST_LENGTH,
+      }).map(() => PRIMITIVE_MAP_SCHEMA);
+      const transpiledResult = transpile(mockSchema);
+      expect(transpiledResult).toHaveLength(DYNAMIC_ARRAY_TEST_LENGTH);
+      expect(transpiledResult).toEqual(expectedResult);
+    });
+
+    it("transpiles dynamic arrays with object map schemas", () => {
+      const testSchema: MockSchemaType = {
+        $type: "array",
+        options: {
+          length: DYNAMIC_ARRAY_TEST_LENGTH,
+        },
+        mapSchema: CUSTOM_OBJECT_SCHEMA,
+      };
+
+      const expectedResult = Array.from({
+        length: DYNAMIC_ARRAY_TEST_LENGTH,
+      }).map(() => transpile(CUSTOM_OBJECT_SCHEMA));
+      const transpiledResult = transpile(testSchema);
+      expect(transpiledResult).toEqual(expectedResult);
+    });
+
+    it("transpiles nested dynamic arrays", () => {
+      // A 2d grid of coordinate pairs, e.g. [[0, 0], [10, 5], ...]: an outer
+      // array of 2-10 rows, each row a fixed pair of numbers within [-10, 10].
+      //
+      // The file-level faker mock returns one fixed int for every number.int
+      // call, which would both explode the outer length and ignore the
+      // coordinate bounds. Pin it to the requested lower bound so the output is a
+      // single known value: the outer length collapses to 2 rows and every
+      // coordinate to -10.
+      const intSpy = vi
+        .spyOn(faker.number, "int")
+        .mockImplementation((opts) => (opts as { min: number }).min);
+
+      const mapPositions: MockSchemaType = {
+        $type: "array",
+        options: { length: { min: 2, max: 10 } },
+        mapSchema: {
+          $type: "array",
+          options: { length: 2 },
+          mapSchema: {
+            $fake: "fake.number.int",
+            options: { min: -10, max: 10 },
+          },
+        },
+      };
+
+      expect(transpile(mapPositions)).toEqual([
+        [-10, -10],
+        [-10, -10],
+      ]);
+
+      intSpy.mockRestore();
     });
   });
 
@@ -2386,6 +2469,49 @@ describe("transpiler", () => {
       expect(() =>
         transpile({ $fake: "fake.date.between", options: {} } as never),
       ).toThrow(MockSchemaValidationError);
+    });
+
+    it("throws on a dynamic array length that is an equal or reversed range", () => {
+      // A range collapsing to a single value should be written as a plain
+      // number; a reversed range is invalid. Each is rejected with its own
+      // message, before any array is built.
+      const equalRange = () =>
+        transpile({
+          $type: "array",
+          options: { length: { min: 3, max: 3 } },
+          mapSchema: 0,
+        });
+      expect(equalRange).toThrow(MockSchemaValidationError);
+      expect(equalRange).toThrow("for a fixed length, pass a number");
+
+      const reversedRange = () =>
+        transpile({
+          $type: "array",
+          options: { length: { min: 10, max: 2 } },
+          mapSchema: 0,
+        });
+      expect(reversedRange).toThrow(MockSchemaValidationError);
+      expect(reversedRange).toThrow("min must be <= max");
+    });
+
+    it("throws on a typo'd $type array directive, surfacing the directive error", () => {
+      let error: unknown;
+      try {
+        // The reserved `$type` key makes this a near-miss directive: a typo in
+        // the literal fails DynamicArraySchema and is re-surfaced by the
+        // superRefine rather than silently kept as a plain record.
+        transpile({
+          $type: "aray",
+          options: { length: 2 },
+          mapSchema: 0,
+        } as never);
+      } catch (caught) {
+        error = caught;
+      }
+
+      expect(error).toBeInstanceOf(MockSchemaValidationError);
+      const validationError = error as MockSchemaValidationError;
+      expect(validationError.issues[0]?.path).toEqual(["$type"]);
     });
 
     it("throws MockGenerationError when the generator throws at runtime", () => {
