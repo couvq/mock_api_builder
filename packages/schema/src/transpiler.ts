@@ -17,6 +17,8 @@ import {
   type MockSchemaType,
 } from "./mock_schema.js";
 import { MockGenerationError, MockSchemaValidationError } from "./errors.js";
+import { DynamicArraySchema } from "./array_dynamic.js";
+import { faker } from "@faker-js/faker";
 
 export type TranspiledSchema =
   | string
@@ -48,10 +50,27 @@ const transpileValue = (value: MockSchemaValueType): TranspiledSchema => {
     return value.map((val) => transpileValue(val));
   }
 
+  // dynamic array values, e.g. { $type: "array", options: {...}, mapSchema: {...}}
+  const dynamicArraySchema = DynamicArraySchema.safeParse(value);
+  if (dynamicArraySchema.success) {
+    const { options, mapSchema } = dynamicArraySchema.data;
+
+    // length: number | {min, max}
+    const { length } = options;
+    if (typeof length === "number")
+      return Array.from({ length }).map(() => transpileValue(mapSchema));
+
+    const { min, max } = length;
+    const numBetween = faker.number.int({ min, max });
+    return Array.from({ length: numBetween }).map(() =>
+      transpileValue(mapSchema),
+    );
+  }
+
   // dynamic fake values, e.g. { $fake: "fake.airline.flightNumber", options: {...} }
-  const dynamic = FakerDynamicSchema.safeParse(value);
-  if (dynamic.success) {
-    const { $fake, options } = dynamic.data;
+  const fakeDynamicSchema = FakerDynamicSchema.safeParse(value);
+  if (fakeDynamicSchema.success) {
+    const { $fake, options } = fakeDynamicSchema.data;
     // `$fake` and `options` are correlated, but indexing the map with a union
     // key widens the parameter to the full options union, which TS can't match
     // to the narrowed `options`. The parse guarantees they correspond, so the
