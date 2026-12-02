@@ -10,7 +10,7 @@ import { z } from "zod";
 //
 // A positive-integer count, or an inclusive { min, max } range of them.
 // Mirrors faker's `NumberOrRange`.
-export const CountOrRange = z.union([
+const CountOrRange = z.union([
   z.number().int().positive(),
   z
     .object({

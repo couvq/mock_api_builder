@@ -1,20 +1,26 @@
 import z from "zod";
 import { MockSchema } from "./mock_schema.js";
-import { CountOrRange } from "./faker_dynamic.js";
 
-// The shared CountOrRange permits an equal { min, max } range. For an array
-// length that is pointless — a range collapsing to a single value should be
-// written as a plain number — so the array also rejects min === max, tightening
-// the effective rule to a strict min < max. The check is min !== max (not
-// min < max) so a reversed range reports only CountOrRange's own min <= max
-// error rather than both messages at once.
-const ArrayLength = CountOrRange.refine(
-  (length) => typeof length === "number" || length.min !== length.max,
-  {
-    message:
-      "for a fixed length, pass a number instead of a { min, max } range",
-  },
-);
+// An array length is a positive integer, or an inclusive { min, max } range for
+// a random length. Unlike the shared CountOrRange — which permits min === max,
+// valid for faker counts — an array range must be strictly min < max, since a
+// range collapsing to a single value should be written as a plain number.
+// Defined independently (rather than refining CountOrRange) so that both an
+// equal and a reversed range report this one array-specific message, instead of
+// a reversed range surfacing CountOrRange's separate min <= max error.
+const ArrayLength = z.union([
+  z.number().int().positive(),
+  z
+    .object({
+      min: z.number().int().positive(),
+      max: z.number().int().positive(),
+    })
+    .strict()
+    .refine((r) => r.min < r.max, {
+      message:
+        "array length range must have min < max; use a plain number for a fixed length",
+    }),
+]);
 
 export const DynamicArrayOptions = z.object({
   length: ArrayLength,

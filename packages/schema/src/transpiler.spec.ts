@@ -2472,9 +2472,9 @@ describe("transpiler", () => {
     });
 
     it("throws on a dynamic array length that is an equal or reversed range", () => {
-      // A range collapsing to a single value should be written as a plain
-      // number; a reversed range is invalid. Each is rejected with its own
-      // message, before any array is built.
+      // An array range must be strictly min < max: a range collapsing to a
+      // single value should be a plain number, and a reversed range is invalid.
+      // Both report the one array-specific message, before any array is built.
       const equalRange = () =>
         transpile({
           $type: "array",
@@ -2482,7 +2482,7 @@ describe("transpiler", () => {
           mapSchema: 0,
         });
       expect(equalRange).toThrow(MockSchemaValidationError);
-      expect(equalRange).toThrow("for a fixed length, pass a number");
+      expect(equalRange).toThrow("array length range must have min < max");
 
       const reversedRange = () =>
         transpile({
@@ -2491,7 +2491,7 @@ describe("transpiler", () => {
           mapSchema: 0,
         });
       expect(reversedRange).toThrow(MockSchemaValidationError);
-      expect(reversedRange).toThrow("min must be <= max");
+      expect(reversedRange).toThrow("array length range must have min < max");
     });
 
     it("throws on a typo'd $type array directive, surfacing the directive error", () => {
