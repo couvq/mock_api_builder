@@ -49,7 +49,17 @@ const DashboardLayout = ({
       resizeTargetMinimumSize={RESIZE_HIT_TARGET}
     >
       <Panel defaultSize="25%" minSize="20%">
-        <Paper variant="outlined" sx={{ ...panelPaperSx, overflow: "hidden" }}>
+        <Paper
+          component="nav"
+          aria-label="Endpoints"
+          // Skip-link target. `id` matches the `href="#endpoints"` in the
+          // Dashboard page; `tabIndex={-1}` lets focus actually land here when
+          // the link is followed (otherwise the skip often no-ops).
+          id="endpoints"
+          tabIndex={-1}
+          variant="outlined"
+          sx={{ ...panelPaperSx, overflow: "hidden" }}
+        >
           {sidePanel}
         </Paper>
       </Panel>
@@ -64,6 +74,7 @@ const DashboardLayout = ({
         >
           <Panel defaultSize="50%" minSize="20%">
             <Paper
+              component="main"
               variant="outlined"
               sx={{ ...panelPaperSx, overflow: "auto", p: 2 }}
             >
@@ -75,6 +86,8 @@ const DashboardLayout = ({
 
           <Panel defaultSize="50%" minSize="20%">
             <Paper
+              component="aside"
+              aria-label="Response"
               variant="outlined"
               sx={{ ...panelPaperSx, overflow: "auto", p: 2 }}
             >
