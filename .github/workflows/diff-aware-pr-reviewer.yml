@@ -209,6 +209,27 @@ jobs:
 
             ########## PHASE 3 — Post only NEW findings ##########
             Analyze the diff with lint-like reasoning: potential bugs, risky changes, unclear code.
+
+            Beyond bugs, evaluate the diff against this frontend foundations checklist. These are
+            design-level concerns CI cannot see. Raise a finding only when the diff actually
+            introduces or worsens one, and anchor it to the offending line:
+              1. Resilience & fallbacks — every async surface shows loading, empty, and error
+                 states with a styled fallback and a recovery path, and an error boundary keeps a
+                 crash local — no raw error strings, no infinite spinners.
+              2. Progressive enhancement — core actions use real semantic elements and work by
+                 keyboard and touch, not hover or JS alone; browser APIs are feature-detected and
+                 degrade gracefully when the network or an API fails.
+              3. Accessibility — landmarks and a logical heading order, labelled inputs (not
+                 placeholders), keyboard operability with visible focus, and async updates
+                 announced to assistive tech.
+              4. Separation of concerns — server state stays in the query cache rather than copied
+                 into context and hand-synced; logic lives in hooks/services, not components;
+                 imports use public APIs, not deep `dist` paths.
+              5. Component design & performance — single-responsibility components compose shared
+                 primitives (extract a hook when one does too much), with no needless re-renders —
+                 code-split, virtualize, and debounce where it matters.
+            Treat these as a lens, not a gate: a clean diff needs no checklist findings, and never
+            nitpick pre-existing code the PR does not touch.
             - DROP any finding already represented by one of your OPEN threads from Phase 2
               (same file + same underlying issue), whether or not that thread is outdated.
             - DROP any finding that merely restates a CI failure category (lint / format / type /
