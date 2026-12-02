@@ -131,4 +131,37 @@ describe("Dashboard", () => {
       expect(responseJsonViewer).toHaveTextContent(friend);
     }
   });
+
+  it("exposes landmark regions and a skip link into the endpoints panel", async () => {
+    server.use(
+      http.get("*/endpoint", () => HttpResponse.json([sampleEndpoint])),
+    );
+    renderWithProviders(<Dashboard />);
+
+    await screen.findByRole("button", {
+      name: `${sampleEndpoint.method} /${sampleEndpoint.path}`,
+    });
+
+    // The three-pane layout exposes a landmark per region plus a banner, so
+    // screen-reader users can jump between them.
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+    expect(screen.getByRole("main")).toBeInTheDocument();
+    expect(
+      screen.getByRole("complementary", { name: "Response" }),
+    ).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Endpoints" });
+
+    // The skip link points at the endpoints nav, and the nav is a
+    // programmatically focusable skip target, so following the link lands
+    // focus there. jsdom doesn't implement focus-on-fragment-navigation, so we
+    // assert the wiring (matching fragment + id, tabIndex) and the nav's
+    // focusability directly rather than simulating the anchor click.
+    const skipLink = screen.getByRole("link", { name: /skip to endpoints/i });
+    expect(skipLink).toHaveAttribute("href", "#endpoints");
+    expect(nav).toHaveAttribute("id", "endpoints");
+    expect(nav).toHaveAttribute("tabindex", "-1");
+
+    nav.focus();
+    expect(nav).toHaveFocus();
+  });
 });
