@@ -235,13 +235,13 @@ importers:
 
   packages/schema:
     dependencies:
+      '@faker-js/faker':
+        specifier: ^10.6.0
+        version: 10.6.0
       zod:
         specifier: ^4.0.0
         version: 4.4.3
     devDependencies:
-      '@faker-js/faker':
-        specifier: ^10.6.0
-        version: 10.6.0
       '@types/node':
         specifier: ^24.13.3
         version: 24.13.3
