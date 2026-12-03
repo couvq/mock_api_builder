@@ -80,11 +80,13 @@ const SchemaEditor = ({ value, onChange }: SchemaEditorProps) => {
       >
         <Typography>Response schema</Typography>
         <ToggleButtonGroup
+          aria-label="Response schema view"
           size="small"
           exclusive
           value={viewMode}
           onChange={handleViewModeChange}
-          aria-label="Response schema view"
+          onMouseEnter={() => import("../json_code_editor")}
+          onFocus={() => import("../json_code_editor")}
         >
           <ToggleButton value="tree">Tree</ToggleButton>
           <ToggleButton value="json">Edit JSON</ToggleButton>
