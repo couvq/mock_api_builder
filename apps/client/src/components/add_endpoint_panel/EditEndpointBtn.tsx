@@ -13,6 +13,8 @@ const EditEndpointBtn = ({ endpointId }: EditEndpointBtnProps) => {
       aria-label="edit"
       size="small"
       component={Link}
+      onMouseEnter={() => import("../../pages/EditEndpoint")}
+      onFocus={() => import("../../pages/EditEndpoint")}
       to={`/endpoint/edit?endpointId=${endpointId}`}
       sx={{
         opacity: 0,

@@ -9,6 +9,8 @@ const AddEndpointBtn = () => {
       to="/endpoint/new"
       startIcon={<AddIcon />}
       variant="outlined"
+      onMouseEnter={() => import("../../pages/CreateEndpoint")}
+      onFocus={() => import("../../pages/CreateEndpoint")}
     >
       New endpoint
     </Button>
