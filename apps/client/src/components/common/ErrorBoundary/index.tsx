@@ -82,7 +82,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
           <Typography color="text.secondary">
             {chunkFailed
               ? "This usually means a new version was just deployed. Reload to get the latest."
-              : "An unexpected error occurred. Reloading the page should fix it."}
+              : "An unexpected error occurred. Try refreshing the page."}
           </Typography>
           <Button variant="contained" onClick={() => window.location.reload()}>
             Reload
