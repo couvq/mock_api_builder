@@ -49,7 +49,7 @@ describe("ResponseSchemaEditor", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /edit json/i }));
-    const jsonEditor = screen.getByRole("textbox", {
+    const jsonEditor = await screen.findByRole("textbox", {
       name: /responseSchemaEditor/i,
     });
     // A $fake directive with an unknown type -> MockSchemaValidationError.
