@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { BrowserRouter } from "react-router";
 import AppRoutes from "./AppRoutes";
 import AppThemeProvider from "./context/AppThemeProvider";
@@ -13,7 +14,9 @@ const App = () => (
         <EditorContextProvider>
           <MockRequestProvider>
             <BrowserRouter>
-              <AppRoutes />
+              <Suspense fallback="Loading...">
+                <AppRoutes />
+              </Suspense>
             </BrowserRouter>
           </MockRequestProvider>
         </EditorContextProvider>
