@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import ApiIcon from "@mui/icons-material/Api";
-import { isEqual } from "lodash";
+import isEqual from "lodash/isEqual";
 import EmptyState from "../common/EmptyState";
 import { updateEndpoint } from "../../api/endpoint";
 import {
