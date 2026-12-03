@@ -9,15 +9,16 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   useEditor,
   useEditorDispatch,
 } from "../../context/Editor/EditorContext";
 import { useEndpoints } from "../../hooks/endpoints";
-import ConfirmDeletionModal from "./ConfirmDeletionModal";
 import DeleteEndpointBtn from "./DeleteEndpointBtn";
 import EditEndpointBtn from "./EditEndpointBtn";
+
+const ConfirmDeletionModal = lazy(() => import("./ConfirmDeletionModal"));
 
 const LoadingSkeleton = () => (
   <Stack
@@ -73,7 +74,11 @@ const EndpointList = ({ filter }: { filter: string }) => {
             secondaryAction={
               <Stack direction="row" spacing={0.5}>
                 <EditEndpointBtn endpointId={endpoint.id} />
-                <DeleteEndpointBtn onClick={() => openDeleteModal(endpoint)} />
+                <DeleteEndpointBtn
+                  onFocus={() => import("./ConfirmDeletionModal")}
+                  onMouseEnter={() => import("./ConfirmDeletionModal")}
+                  onClick={() => openDeleteModal(endpoint)}
+                />
               </Stack>
             }
             sx={{
@@ -121,13 +126,15 @@ const EndpointList = ({ filter }: { filter: string }) => {
           ? "1 endpoint"
           : `${filteredData.length} endpoints`}
       </Typography>
-      {pendingDeleteEndpoint && (
-        <ConfirmDeletionModal
-          isOpen={isDeleteModalOpen}
-          endpoint={pendingDeleteEndpoint}
-          onClose={closeDeleteModal}
-        />
-      )}
+      <Suspense fallback={null}>
+        {pendingDeleteEndpoint && (
+          <ConfirmDeletionModal
+            isOpen={isDeleteModalOpen}
+            endpoint={pendingDeleteEndpoint}
+            onClose={closeDeleteModal}
+          />
+        )}
+      </Suspense>
     </>
   );
 };
