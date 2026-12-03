@@ -6,10 +6,6 @@ import { useEndpoints } from "../../hooks/endpoints";
 
 export { MOCK_API_BASE_URL } from "./constants";
 
-// The editing surface pulls the heavy subtree (schema editor, zod-backed
-// inputs, json-edit-react), but the dashboard lands with no endpoint selected,
-// so defer it behind the empty-state guard rather than shipping it on first
-// paint.
 const EndpointEditor = lazy(() => import("./EndpointEditor"));
 
 const EndpointViewer = () => {

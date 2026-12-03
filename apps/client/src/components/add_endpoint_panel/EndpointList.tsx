@@ -95,19 +95,15 @@ const EndpointList = ({ filter }: { filter: string }) => {
           >
             <ListItemButton
               selected={activeEndpointId === endpoint.id}
+              onFocus={() => import("../endpoint_viewer/EndpointEditor")}
+              onMouseEnter={() => import("../endpoint_viewer/EndpointEditor")}
               onClick={() => handleListItemClick(endpoint)}
-              // Reserve room on the right for the (absolutely positioned)
-              // edit + delete buttons so a long path doesn't slide underneath.
               sx={{ pr: 11 }}
             >
               <ListItemText
                 primary={
                   <>
                     <Typography>{endpoint.method}</Typography>
-                    {/* Keep the path on one line and let it scroll
-                        horizontally within the row. overflow-x also gives it a
-                        min-content width of 0, so a long path can't force the
-                        sidebar wider. */}
                     <Typography
                       sx={{ whiteSpace: "nowrap", overflowX: "auto" }}
                     >
