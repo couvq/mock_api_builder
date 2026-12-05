@@ -1,6 +1,7 @@
 import { Alert, Box } from "@mui/material";
 import Editor, { type BeforeMount } from "@monaco-editor/react";
 import { useState } from "react";
+import EditorSkeleton from "./EditorSkeleton";
 import solarizedDarkTheme from "../../../config/solarizedDarkTheme";
 import solarizedLightTheme from "../../../config/solarizedLightTheme";
 import { useFakerCompletions } from "../../../hooks/fakerCompletions";
@@ -61,6 +62,7 @@ const JsonCodeEditor = <T,>({
       >
         <Editor
           height="100%"
+          loading={<EditorSkeleton />}
           beforeMount={registerThemes}
           theme={monacoTheme}
           defaultLanguage="json"

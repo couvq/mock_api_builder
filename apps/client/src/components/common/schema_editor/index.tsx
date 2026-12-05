@@ -17,6 +17,7 @@ import {
   FAKER_TYPE_SELECTION,
 } from "../../../config/jsonEditor";
 import type { JsonCodeEditorProps } from "../json_code_editor";
+import EditorSkeleton from "../json_code_editor/EditorSkeleton";
 import TreeEditor from "../tree_editor";
 import { prefetch } from "../../../utils/prefetch";
 
@@ -120,7 +121,7 @@ const SchemaEditor = ({ value, onChange }: SchemaEditorProps) => {
             onUpdate={(update) => onChange(update.newData as MockSchemaType)}
           />
         ) : (
-          <Suspense fallback="Loading...">
+          <Suspense fallback={<EditorSkeleton />}>
             <JsonCodeEditor
               value={value}
               onChange={onChange}
