@@ -18,12 +18,16 @@ import {
 } from "../../../config/jsonEditor";
 import type { JsonCodeEditorProps } from "../json_code_editor";
 import TreeEditor from "../tree_editor";
+import { prefetch } from "../../../utils/prefetch";
 
 type SchemaViewMode = "tree" | "json";
 
 const JsonCodeEditor: LazyExoticComponent<
   ComponentType<JsonCodeEditorProps<MockSchemaType>>
 > = lazy(() => import("../json_code_editor"));
+
+const preloadJsonCodeEditor = () =>
+  prefetch(() => import("../json_code_editor"));
 
 // Fills the editor body to the component's height (so Monaco can size itself)
 // and scrolls long trees; `.jer-editor-container` is json-edit-react's root.
@@ -85,8 +89,8 @@ const SchemaEditor = ({ value, onChange }: SchemaEditorProps) => {
           exclusive
           value={viewMode}
           onChange={handleViewModeChange}
-          onMouseEnter={() => import("../json_code_editor")}
-          onFocus={() => import("../json_code_editor")}
+          onMouseEnter={preloadJsonCodeEditor}
+          onFocus={preloadJsonCodeEditor}
         >
           <ToggleButton value="tree">Tree</ToggleButton>
           <ToggleButton value="json">Edit JSON</ToggleButton>

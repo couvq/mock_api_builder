@@ -17,8 +17,14 @@ import {
 import { useEndpoints } from "../../hooks/endpoints";
 import DeleteEndpointBtn from "./DeleteEndpointBtn";
 import EditEndpointBtn from "./EditEndpointBtn";
+import { prefetch } from "../../utils/prefetch";
 
 const ConfirmDeletionModal = lazy(() => import("./ConfirmDeletionModal"));
+
+const preloadConfirmDeletionModal = () =>
+  prefetch(() => import("./ConfirmDeletionModal"));
+const preloadEndpointEditor = () =>
+  prefetch(() => import("../endpoint_viewer/EndpointEditor"));
 
 const LoadingSkeleton = () => (
   <Stack
@@ -75,8 +81,8 @@ const EndpointList = ({ filter }: { filter: string }) => {
               <Stack direction="row" spacing={0.5}>
                 <EditEndpointBtn endpointId={endpoint.id} />
                 <DeleteEndpointBtn
-                  onFocus={() => import("./ConfirmDeletionModal")}
-                  onMouseEnter={() => import("./ConfirmDeletionModal")}
+                  onFocus={preloadConfirmDeletionModal}
+                  onMouseEnter={preloadConfirmDeletionModal}
                   onClick={() => openDeleteModal(endpoint)}
                 />
               </Stack>
@@ -100,8 +106,8 @@ const EndpointList = ({ filter }: { filter: string }) => {
           >
             <ListItemButton
               selected={activeEndpointId === endpoint.id}
-              onFocus={() => import("../endpoint_viewer/EndpointEditor")}
-              onMouseEnter={() => import("../endpoint_viewer/EndpointEditor")}
+              onFocus={preloadEndpointEditor}
+              onMouseEnter={preloadEndpointEditor}
               onClick={() => handleListItemClick(endpoint)}
               sx={{ pr: 11 }}
             >

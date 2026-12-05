@@ -1,6 +1,10 @@
 import { Button } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { Link } from "react-router";
+import { prefetch } from "../../utils/prefetch";
+
+const preloadCreateEndpointPage = () =>
+  prefetch(() => import("../../pages/CreateEndpoint"));
 
 const AddEndpointBtn = () => {
   return (
@@ -9,8 +13,8 @@ const AddEndpointBtn = () => {
       to="/endpoint/new"
       startIcon={<AddIcon />}
       variant="outlined"
-      onMouseEnter={() => import("../../pages/CreateEndpoint")}
-      onFocus={() => import("../../pages/CreateEndpoint")}
+      onMouseEnter={preloadCreateEndpointPage}
+      onFocus={preloadCreateEndpointPage}
     >
       New endpoint
     </Button>
