@@ -1,5 +1,5 @@
 import { Button } from "@mui/material";
-import { Component } from "react";
+import { Component, type ErrorInfo } from "react";
 import {
   ErrorBoundaryActions,
   ErrorBoundaryContent,
@@ -21,7 +21,7 @@ class AddEndpointErrorBoundary extends Component<
     return { error };
   }
 
-  componentDidCatch(error: Error, info: React.ErrorInfo) {
+  componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("Unhandled error in AddEndpointErrorBoundary:", error, info);
   }
 
@@ -38,7 +38,10 @@ class AddEndpointErrorBoundary extends Component<
           Try again, or reload the page if the issue persists.
         </ErrorBoundaryContent>
         <ErrorBoundaryActions>
-          <Button variant="contained" onClick={() => this.forceUpdate()}>
+          <Button
+            variant="contained"
+            onClick={() => this.setState({ error: null })}
+          >
             Try again
           </Button>
         </ErrorBoundaryActions>

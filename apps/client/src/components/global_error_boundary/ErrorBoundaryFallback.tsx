@@ -8,8 +8,11 @@ import type {
   ErrorBoundaryTitleProps,
 } from "./types";
 
-export const ErrorBoundaryTitle = ({ children }: ErrorBoundaryTitleProps) => (
-  <Typography variant="h6" component="h1">
+export const ErrorBoundaryTitle = ({
+  children,
+  component = "h2",
+}: ErrorBoundaryTitleProps) => (
+  <Typography variant="h6" component={component}>
     {children}
   </Typography>
 );

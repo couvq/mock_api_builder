@@ -41,9 +41,9 @@ class GlobalErrorBoundary extends Component<
 
     return (
       <ErrorBoundaryFallback>
-        <ErrorBoundaryTitle>
+        <ErrorBoundaryTitle component="h1">
           {chunkFailed
-            ? "Couldn't load part of the app."
+            ? "Couldn't load part of the app"
             : "Something went wrong"}
         </ErrorBoundaryTitle>
         <ErrorBoundaryContent>
