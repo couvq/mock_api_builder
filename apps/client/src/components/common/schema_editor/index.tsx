@@ -26,8 +26,17 @@ const JsonCodeEditor: LazyExoticComponent<
   ComponentType<JsonCodeEditorProps<MockSchemaType>>
 > = lazy(() => import("../json_code_editor"));
 
-const preloadJsonCodeEditor = () =>
+// Warms both the editor's JS chunk and Monaco's CDN runtime on toggle intent
+// (hover/focus), so the first switch to the JSON view opens without a load wait.
+const preloadJsonCodeEditor = () => {
   prefetch(() => import("../json_code_editor"));
+  prefetch(() =>
+    import("../json_code_editor/warmMonaco").then((module) => {
+      module.warmMonaco();
+      return module;
+    }),
+  );
+};
 
 // Fills the editor body to the component's height (so Monaco can size itself)
 // and scrolls long trees; `.jer-editor-container` is json-edit-react's root.
