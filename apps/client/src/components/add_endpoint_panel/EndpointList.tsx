@@ -17,6 +17,7 @@ import {
 import { useEndpoints } from "../../hooks/endpoints";
 import DeleteEndpointBtn from "./DeleteEndpointBtn";
 import EditEndpointBtn from "./EditEndpointBtn";
+import ConfirmDeletionModalSkeleton from "./ConfirmDeletionModalSkeleton";
 import { prefetch } from "../../utils/prefetch";
 
 const ConfirmDeletionModal = lazy(() => import("./ConfirmDeletionModal"));
@@ -132,7 +133,7 @@ const EndpointList = ({ filter }: { filter: string }) => {
           ? "1 endpoint"
           : `${filteredData.length} endpoints`}
       </Typography>
-      <Suspense fallback={null}>
+      <Suspense fallback={<ConfirmDeletionModalSkeleton />}>
         {pendingDeleteEndpoint && (
           <ConfirmDeletionModal
             isOpen={isDeleteModalOpen}
