@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
-import CreateEndpoint from "./pages/CreateEndpoint";
-import EditEndpoint from "./pages/EditEndpoint";
-import Dashboard from "./pages/Dashboard";
-import NotFound from "./pages/NotFound";
+import { lazy, type ReactNode } from "react";
 import { Routes, Route } from "react-router";
 
 type path = "/" | "/dashboard" | "/endpoint/new" | "/endpoint/edit" | "*";
+
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const CreateEndpoint = lazy(() => import("./pages/CreateEndpoint"));
+const EditEndpoint = lazy(() => import("./pages/EditEndpoint"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const routeConfig: Record<path, ReactNode> = {
   "/": <Dashboard />,

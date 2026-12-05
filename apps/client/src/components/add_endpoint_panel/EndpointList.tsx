@@ -9,15 +9,22 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   useEditor,
   useEditorDispatch,
 } from "../../context/Editor/EditorContext";
 import { useEndpoints } from "../../hooks/endpoints";
-import ConfirmDeletionModal from "./ConfirmDeletionModal";
 import DeleteEndpointBtn from "./DeleteEndpointBtn";
 import EditEndpointBtn from "./EditEndpointBtn";
+import { prefetch } from "../../utils/prefetch";
+
+const ConfirmDeletionModal = lazy(() => import("./ConfirmDeletionModal"));
+
+const preloadConfirmDeletionModal = () =>
+  prefetch(() => import("./ConfirmDeletionModal"));
+const preloadEndpointEditor = () =>
+  prefetch(() => import("../endpoint_viewer/EndpointEditor"));
 
 const LoadingSkeleton = () => (
   <Stack
@@ -73,7 +80,11 @@ const EndpointList = ({ filter }: { filter: string }) => {
             secondaryAction={
               <Stack direction="row" spacing={0.5}>
                 <EditEndpointBtn endpointId={endpoint.id} />
-                <DeleteEndpointBtn onClick={() => openDeleteModal(endpoint)} />
+                <DeleteEndpointBtn
+                  onFocus={preloadConfirmDeletionModal}
+                  onMouseEnter={preloadConfirmDeletionModal}
+                  onClick={() => openDeleteModal(endpoint)}
+                />
               </Stack>
             }
             sx={{
@@ -95,19 +106,15 @@ const EndpointList = ({ filter }: { filter: string }) => {
           >
             <ListItemButton
               selected={activeEndpointId === endpoint.id}
+              onFocus={preloadEndpointEditor}
+              onMouseEnter={preloadEndpointEditor}
               onClick={() => handleListItemClick(endpoint)}
-              // Reserve room on the right for the (absolutely positioned)
-              // edit + delete buttons so a long path doesn't slide underneath.
               sx={{ pr: 11 }}
             >
               <ListItemText
                 primary={
                   <>
                     <Typography>{endpoint.method}</Typography>
-                    {/* Keep the path on one line and let it scroll
-                        horizontally within the row. overflow-x also gives it a
-                        min-content width of 0, so a long path can't force the
-                        sidebar wider. */}
                     <Typography
                       sx={{ whiteSpace: "nowrap", overflowX: "auto" }}
                     >
@@ -125,13 +132,15 @@ const EndpointList = ({ filter }: { filter: string }) => {
           ? "1 endpoint"
           : `${filteredData.length} endpoints`}
       </Typography>
-      {pendingDeleteEndpoint && (
-        <ConfirmDeletionModal
-          isOpen={isDeleteModalOpen}
-          endpoint={pendingDeleteEndpoint}
-          onClose={closeDeleteModal}
-        />
-      )}
+      <Suspense fallback={null}>
+        {pendingDeleteEndpoint && (
+          <ConfirmDeletionModal
+            isOpen={isDeleteModalOpen}
+            endpoint={pendingDeleteEndpoint}
+            onClose={closeDeleteModal}
+          />
+        )}
+      </Suspense>
     </>
   );
 };

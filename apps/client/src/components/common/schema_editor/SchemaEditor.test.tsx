@@ -48,7 +48,7 @@ describe("SchemaEditor", () => {
 
     await user.click(screen.getByRole("button", { name: /edit json/i }));
 
-    const jsonEditor = screen.getByRole("textbox", {
+    const jsonEditor = await screen.findByRole("textbox", {
       name: /responseSchemaEditor/i,
     });
     fireEvent.change(jsonEditor, { target: { value: '{ "a": 1 }' } });

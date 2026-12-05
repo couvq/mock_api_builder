@@ -39,8 +39,9 @@ describe("Dashboard", () => {
     });
     await user.click(endpointBtn);
 
-    // should display the endpoint config info we just clicked
-    const endpointViewer = screen.getByTestId("endpoint-viewer");
+    // should display the endpoint config info we just clicked (the editor is
+    // lazy-loaded, so await it rather than querying synchronously)
+    const endpointViewer = await screen.findByTestId("endpoint-viewer");
     expect(endpointViewer).toHaveTextContent(sampleEndpoint.method);
     expect(endpointViewer).toHaveTextContent(MOCK_API_BASE_URL);
     const endpointPathInput = screen.getByRole("textbox", {

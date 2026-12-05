@@ -18,7 +18,7 @@ const registerThemes: BeforeMount = (monaco) => {
   monaco.editor.defineTheme("solarized-light", solarizedLightTheme);
 };
 
-interface JsonCodeEditorProps<T> {
+export interface JsonCodeEditorProps<T> {
   /** Object rendered as formatted JSON; the source of truth for the editor. */
   value: T;
   /** Called with the parsed object whenever the edited JSON is valid. */

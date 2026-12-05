@@ -5,15 +5,29 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useState,
+  type ComponentType,
+  type LazyExoticComponent,
+} from "react";
 import {
   DEFAULT_FAKER_TYPE,
   FAKER_TYPE_SELECTION,
 } from "../../../config/jsonEditor";
-import JsonCodeEditor from "../json_code_editor";
+import type { JsonCodeEditorProps } from "../json_code_editor";
 import TreeEditor from "../tree_editor";
+import { prefetch } from "../../../utils/prefetch";
 
 type SchemaViewMode = "tree" | "json";
+
+const JsonCodeEditor: LazyExoticComponent<
+  ComponentType<JsonCodeEditorProps<MockSchemaType>>
+> = lazy(() => import("../json_code_editor"));
+
+const preloadJsonCodeEditor = () =>
+  prefetch(() => import("../json_code_editor"));
 
 // Fills the editor body to the component's height (so Monaco can size itself)
 // and scrolls long trees; `.jer-editor-container` is json-edit-react's root.
@@ -70,11 +84,13 @@ const SchemaEditor = ({ value, onChange }: SchemaEditorProps) => {
       >
         <Typography>Response schema</Typography>
         <ToggleButtonGroup
+          aria-label="Response schema view"
           size="small"
           exclusive
           value={viewMode}
           onChange={handleViewModeChange}
-          aria-label="Response schema view"
+          onMouseEnter={preloadJsonCodeEditor}
+          onFocus={preloadJsonCodeEditor}
         >
           <ToggleButton value="tree">Tree</ToggleButton>
           <ToggleButton value="json">Edit JSON</ToggleButton>
@@ -95,11 +111,13 @@ const SchemaEditor = ({ value, onChange }: SchemaEditorProps) => {
             onUpdate={(update) => onChange(update.newData as MockSchemaType)}
           />
         ) : (
-          <JsonCodeEditor
-            value={value}
-            onChange={onChange}
-            label="responseSchemaEditor"
-          />
+          <Suspense fallback="Loading...">
+            <JsonCodeEditor
+              value={value}
+              onChange={onChange}
+              label="responseSchemaEditor"
+            />
+          </Suspense>
         )}
       </Box>
     </Box>
