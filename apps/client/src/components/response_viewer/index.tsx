@@ -7,6 +7,7 @@ import { MOCK_API_BASE_URL } from "../endpoint_viewer";
 import { MockRequestError } from "../../api/mock_api";
 import { useEditor } from "../../context/Editor/EditorContext";
 import EmptyState from "../common/EmptyState";
+import ResponseViewerErrorBoundary from "./ResponseViewerErrorBoundary";
 
 const ResponseViewer = () => {
   const {
@@ -96,4 +97,10 @@ const ResponseViewer = () => {
   );
 };
 
-export default ResponseViewer;
+const ResponseViewerPanel = () => (
+  <ResponseViewerErrorBoundary>
+    <ResponseViewer />
+  </ResponseViewerErrorBoundary>
+);
+
+export default ResponseViewerPanel;

@@ -3,6 +3,7 @@ import ApiIcon from "@mui/icons-material/Api";
 import EmptyState from "../common/EmptyState";
 import { useEditor } from "../../context/Editor/EditorContext";
 import { useEndpoints } from "../../hooks/endpoints";
+import EndpointViewerErrorBoundary from "./EndpointViewerErrorBoundary";
 
 export { MOCK_API_BASE_URL } from "./constants";
 
@@ -36,4 +37,10 @@ const EndpointViewer = () => {
   );
 };
 
-export default EndpointViewer;
+const EndpointViewerPanel = () => (
+  <EndpointViewerErrorBoundary>
+    <EndpointViewer />
+  </EndpointViewerErrorBoundary>
+);
+
+export default EndpointViewerPanel;
