@@ -4,6 +4,7 @@ import EmptyState from "../common/EmptyState";
 import { useEditor } from "../../context/Editor/EditorContext";
 import { useEndpoints } from "../../hooks/endpoints";
 import EndpointViewerErrorBoundary from "./EndpointViewerErrorBoundary";
+import EndpointEditorSkeleton from "./EndpointEditorSkeleton";
 
 export { MOCK_API_BASE_URL } from "./constants";
 
@@ -31,7 +32,7 @@ const EndpointViewer = () => {
   }
 
   return (
-    <Suspense fallback="Loading...">
+    <Suspense fallback={<EndpointEditorSkeleton />}>
       <EndpointEditor draft={draft} />
     </Suspense>
   );
