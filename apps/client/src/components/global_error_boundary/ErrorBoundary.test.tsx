@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import ErrorBoundary from ".";
-import renderWithProviders from "../../../test/renderWithProviders";
+import GlobalErrorBoundary from ".";
+import renderWithProviders from "../../test/renderWithProviders";
 
 const user = userEvent.setup();
 
@@ -10,39 +10,40 @@ const Boom = ({ error }: { error: Error }) => {
   throw error;
 };
 
-describe("ErrorBoundary", () => {
+describe("GlobalErrorBoundary", () => {
+  beforeEach(() => {
+    // React logs caught render errors to the console; silence it for the test.
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
   it("renders its children when nothing throws", () => {
     renderWithProviders(
-      <ErrorBoundary>
+      <GlobalErrorBoundary>
         <p>all good</p>
-      </ErrorBoundary>,
+      </GlobalErrorBoundary>,
     );
 
     expect(screen.getByText("all good")).toBeInTheDocument();
   });
 
   it("shows a generic fallback when a child throws", () => {
-    // React logs caught render errors to the console; silence it for the test.
-    vi.spyOn(console, "error").mockImplementation(() => {});
-
     renderWithProviders(
-      <ErrorBoundary>
+      <GlobalErrorBoundary>
         <Boom error={new Error("kaboom")} />
-      </ErrorBoundary>,
+      </GlobalErrorBoundary>,
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong");
   });
 
   it("shows a chunk-load fallback for a failed dynamic import (by error name)", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
     const chunkError = new Error("boom");
     chunkError.name = "ChunkLoadError";
 
     renderWithProviders(
-      <ErrorBoundary>
+      <GlobalErrorBoundary>
         <Boom error={chunkError} />
-      </ErrorBoundary>,
+      </GlobalErrorBoundary>,
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent(
@@ -51,16 +52,14 @@ describe("ErrorBoundary", () => {
   });
 
   it("shows a chunk-load fallback for a failed dynamic import (by message)", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-
     renderWithProviders(
-      <ErrorBoundary>
+      <GlobalErrorBoundary>
         <Boom
           error={
             new Error("Failed to fetch dynamically imported module: /x.js")
           }
         />
-      </ErrorBoundary>,
+      </GlobalErrorBoundary>,
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent(
@@ -69,7 +68,6 @@ describe("ErrorBoundary", () => {
   });
 
   it("reloads the page when Reload is clicked", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
     const reload = vi.fn();
     const original = window.location;
     Object.defineProperty(window, "location", {
@@ -78,9 +76,9 @@ describe("ErrorBoundary", () => {
     });
 
     renderWithProviders(
-      <ErrorBoundary>
+      <GlobalErrorBoundary>
         <Boom error={new Error("kaboom")} />
-      </ErrorBoundary>,
+      </GlobalErrorBoundary>,
     );
     await user.click(screen.getByRole("button", { name: /reload/i }));
 
