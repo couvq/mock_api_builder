@@ -22,6 +22,7 @@ class AddEndpointErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    // Logged for now; swap console.error for the RUM client later.
     console.error("Unhandled error in AddEndpointErrorBoundary:", error, info);
   }
 

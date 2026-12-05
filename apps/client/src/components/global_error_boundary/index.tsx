@@ -30,6 +30,7 @@ class GlobalErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    // Logged for now; swap console.error for the RUM client later.
     console.error("Unhandled error in the React tree:", error, info);
   }
 
