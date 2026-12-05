@@ -5,9 +5,88 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>client</title>
+    <script>
+      // Resolve the saved MUI color-scheme before first paint so the boot screen
+      // below matches the app's theme (no flash). Falls back to the app's dark
+      // default if storage is unavailable.
+      (function () {
+        try {
+          var mode = localStorage.getItem("mui-mode") || "dark";
+          if (mode === "system") {
+            mode = window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          }
+          var dark = mode !== "light";
+          var root = document.documentElement;
+          root.style.colorScheme = dark ? "dark" : "light";
+          root.style.setProperty("--boot-bg", dark ? "#121212" : "#ffffff");
+          root.style.setProperty(
+            "--boot-text",
+            dark ? "rgba(255, 255, 255, 0.7)" : "rgba(0, 0, 0, 0.6)",
+          );
+          root.style.setProperty(
+            "--boot-spinner",
+            dark ? "#90caf9" : "#1976d2",
+          );
+        } catch (e) {
+          /* keep the dark fallbacks baked into the CSS below */
+        }
+      })();
+    </script>
+    <style>
+      /*
+       * Boot screen painted straight from the HTML, before the app bundle has
+       * downloaded and executed, so a slow connection shows the spinner
+       * immediately instead of a blank page. React's createRoot().render()
+       * clears #root and swaps in the matching <LoadingScreen /> once the bundle
+       * runs. The CSS variables are set by the inline script above; the literals
+       * here are dark-mode fallbacks if it did not run.
+       */
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background-color: var(--boot-bg, #121212);
+      }
+      .app-boot {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+      .app-boot__spinner {
+        width: 56px;
+        height: 56px;
+        border: 4px solid transparent;
+        border-top-color: var(--boot-spinner, #90caf9);
+        border-right-color: var(--boot-spinner, #90caf9);
+        border-bottom-color: var(--boot-spinner, #90caf9);
+        border-radius: 50%;
+        animation: app-boot-spin 1s linear infinite;
+      }
+      .app-boot__text {
+        font-family: Roboto, Helvetica, Arial, sans-serif;
+        font-size: 1rem;
+        color: var(--boot-text, rgba(255, 255, 255, 0.7));
+      }
+      @keyframes app-boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Pre-JS fallback; replaced by React's <LoadingScreen /> on mount. -->
+      <div class="app-boot">
+        <div class="app-boot__spinner"></div>
+        <div class="app-boot__text" role="status">Loading...</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

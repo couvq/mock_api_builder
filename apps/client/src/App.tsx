@@ -7,6 +7,7 @@ import MockRequestProvider from "./context/MockRequest/MockRequestProvider";
 import TanstackQueryProvider from "./context/TanstackQueryProvider";
 import ToastProvider from "./context/ToastProvider";
 import GlobalErrorBoundary from "./components/global_error_boundary";
+import LoadingScreen from "./components/common/LoadingScreen";
 
 const App = () => (
   <AppThemeProvider>
@@ -16,7 +17,7 @@ const App = () => (
           <MockRequestProvider>
             <BrowserRouter>
               <GlobalErrorBoundary>
-                <Suspense fallback="Loading...">
+                <Suspense fallback={<LoadingScreen />}>
                   <AppRoutes />
                 </Suspense>
               </GlobalErrorBoundary>
