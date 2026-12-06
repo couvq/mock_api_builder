@@ -40,14 +40,11 @@ class ResponseViewerErrorBoundary extends Component<
           There was an issue displaying the response
         </ErrorBoundaryTitle>
         <ErrorBoundaryContent>
-          Try again, or reload the page if the issue persists.
+          Reload the page to try again.
         </ErrorBoundaryContent>
         <ErrorBoundaryActions>
-          <Button
-            variant="contained"
-            onClick={() => this.setState({ error: null })}
-          >
-            Try again
+          <Button variant="contained" onClick={() => window.location.reload()}>
+            Reload
           </Button>
         </ErrorBoundaryActions>
       </ErrorBoundaryFallback>

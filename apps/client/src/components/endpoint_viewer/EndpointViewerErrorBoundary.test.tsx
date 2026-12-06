@@ -38,25 +38,26 @@ describe("EndpointViewerErrorBoundary", () => {
     );
   });
 
-  it("re-renders its children after Try again is clicked", async () => {
-    let shouldThrow = true;
-    const MaybeBoom = () => {
-      if (shouldThrow) throw new Error("kaboom");
-      return <p>recovered</p>;
-    };
+  it("reloads the page when Reload is clicked", async () => {
+    const reload = vi.fn();
+    const original = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { reload },
+    });
 
     renderWithProviders(
       <EndpointViewerErrorBoundary>
-        <MaybeBoom />
+        <Boom />
       </EndpointViewerErrorBoundary>,
     );
+    await user.click(screen.getByRole("button", { name: /reload/i }));
 
-    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(reload).toHaveBeenCalledTimes(1);
 
-    // The underlying problem is gone; "Try again" should re-mount the subtree.
-    shouldThrow = false;
-    await user.click(screen.getByRole("button", { name: /try again/i }));
-
-    expect(screen.getByText("recovered")).toBeInTheDocument();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: original,
+    });
   });
 });
