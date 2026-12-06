@@ -124,7 +124,7 @@ describe("Form", () => {
     const jsonButton = screen.getByRole("button", { name: /EDIT JSON/i });
     await user.click(jsonButton);
 
-    const jsonEditor = screen.getByRole("textbox", {
+    const jsonEditor = await screen.findByRole("textbox", {
       name: /responseSchemaEditor/i,
     });
     fireEvent.change(jsonEditor, {
@@ -142,7 +142,7 @@ describe("Form", () => {
     const jsonButton = screen.getByRole("button", { name: /EDIT JSON/i });
     await user.click(jsonButton);
 
-    const jsonEditor = screen.getByRole("textbox", {
+    const jsonEditor = await screen.findByRole("textbox", {
       name: /responseSchemaEditor/i,
     });
     fireEvent.change(jsonEditor, {

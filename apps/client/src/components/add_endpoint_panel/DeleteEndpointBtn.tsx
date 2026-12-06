@@ -2,10 +2,16 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { IconButton } from "@mui/material";
 
 interface DeleteEndpointBtnProps {
+  onFocus: () => void;
+  onMouseEnter: () => void;
   onClick: () => void;
 }
 
-const DeleteEndpointBtn = ({ onClick }: DeleteEndpointBtnProps) => {
+const DeleteEndpointBtn = ({
+  onFocus,
+  onMouseEnter,
+  onClick,
+}: DeleteEndpointBtnProps) => {
   return (
     <IconButton
       className="hover-action-btn"
@@ -17,6 +23,8 @@ const DeleteEndpointBtn = ({ onClick }: DeleteEndpointBtnProps) => {
         visibility: "hidden",
         transition: "opacity 0.15s ease, visibility 0.15s ease",
       }}
+      onFocus={onFocus}
+      onMouseEnter={onMouseEnter}
       onClick={onClick}
     >
       <DeleteIcon fontSize="small" />

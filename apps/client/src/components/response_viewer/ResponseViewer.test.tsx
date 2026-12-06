@@ -42,9 +42,10 @@ function SelectActiveEndpoint() {
 }
 
 describe("ResponseViewer", () => {
-  it("should render the greyed-out empty state when no endpoint is selected", () => {
+  it("should render the greyed-out empty state when no endpoint is selected", async () => {
     renderWithProviders(<ResponseViewer />);
-    expect(screen.getByText(/no response to show/i)).toBeInTheDocument();
+    // ResponseViewer is lazy now, so the skeleton renders first; await content.
+    expect(await screen.findByText(/no response to show/i)).toBeInTheDocument();
   });
 
   it("should render the 'No response yet' empty state when an endpoint is selected but nothing has been sent", async () => {

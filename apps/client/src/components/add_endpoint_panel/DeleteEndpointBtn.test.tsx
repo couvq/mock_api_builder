@@ -7,14 +7,26 @@ const user = userEvent.setup();
 
 describe("DeleteEndpointBtn", () => {
   it("should render a delete button", () => {
-    renderWithProviders(<DeleteEndpointBtn onClick={() => {}} />);
+    renderWithProviders(
+      <DeleteEndpointBtn
+        onFocus={() => {}}
+        onMouseEnter={() => {}}
+        onClick={() => {}}
+      />,
+    );
 
     expect(screen.getByLabelText("delete")).toBeInTheDocument();
   });
 
   it("should call onClick when clicked", async () => {
     const onClick = vi.fn();
-    renderWithProviders(<DeleteEndpointBtn onClick={onClick} />);
+    renderWithProviders(
+      <DeleteEndpointBtn
+        onFocus={() => {}}
+        onMouseEnter={() => {}}
+        onClick={onClick}
+      />,
+    );
 
     await user.click(screen.getByLabelText("delete"));
 
