@@ -1,0 +1,12 @@
+[
+  {
+    "name": "entry (initial paint)",
+    "path": ["dist/assets/index-*.js", "dist/assets/index-*.css"],
+    "limit": "85 kB"
+  },
+  {
+    "name": "json-edit-react (lazy response/schema editors)",
+    "path": "dist/assets/constants-*.js",
+    "limit": "17.5 kB"
+  }
+]
