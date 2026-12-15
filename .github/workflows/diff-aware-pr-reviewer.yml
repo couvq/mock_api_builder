@@ -168,6 +168,12 @@ jobs:
             - DO use the failing logs to anchor a precise, human-useful finding to the diff line
               that caused the failure (the test that broke, the change that dropped coverage, the
               root cause of a type error) — explain the WHY and the fix, not just "CI is red".
+            - BUNDLE SIZE: the `verify` job runs `pnpm --filter client size` after the build, so a
+              per-chunk brotli size table (lines with "Size limit" / "brotlied") lands in the job log
+              on BOTH success and failure — read it with the FULL log, not just the failed slice:
+                gh run view ${{ env.CI_RUN_ID }} --repo ${{ github.repository }} --log
+              Keep those numbers for the perf checklist item below; they are your ONLY bundle signal.
+              You must NEVER build or run the PR to measure size yourself.
             - When CI passed, note it in one line and focus entirely on what CI cannot see:
               logic / edge-case bugs, missing test coverage for new branches, risky changes.
 
@@ -227,7 +233,13 @@ jobs:
                  imports use public APIs, not deep `dist` paths.
               5. Component design & performance — single-responsibility components compose shared
                  primitives (extract a hook when one does too much), with no needless re-renders —
-                 code-split, virtualize, and debounce where it matters.
+                 code-split, virtualize, and debounce where it matters. Bundle weight: when the diff
+                 adds or bumps a dependency (a package.json change) or introduces a heavy import AND
+                 CI's size output is available (Phase 0), cross-reference it against the chunk-size
+                 change and flag a dependency whose cost looks disproportionate to what the PR
+                 actually uses it for — is there a lighter alternative, is it tree-shakeable, could it
+                 be lazy- or CDN-loaded (the way Monaco already is), or is it simply not needed? Keep
+                 this a lens, not a gate, and never measure the bundle yourself.
             Treat these as a lens, not a gate: a clean diff needs no checklist findings, and never
             nitpick pre-existing code the PR does not touch.
             - DROP any finding already represented by one of your OPEN threads from Phase 2
