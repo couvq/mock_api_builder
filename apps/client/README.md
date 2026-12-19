@@ -22,7 +22,7 @@ pnpm --filter client size:why    # breakdown of what's in each chunk (when a bud
 
 Updating budgets:
 
-- Chunks use `*` globs because Vite content-hashes filenames. If a chunk is **renamed** (its source module moves), the glob matches nothing and `size` fails with "can't find files" — update the `path` in `.size-limit.json`.
+- Chunks use `*` globs because Vite content-hashes filenames. The `json-editor` chunk is pinned by name in `vite.config.ts` (`advancedChunks`) so its path stays stable; the entry chunk is not, so if it's renamed the glob matches nothing and `size` fails with "can't find files" — update the `path` in `.size-limit.json`.
 - When a change legitimately grows a budgeted chunk, build `main`, read the new baseline from `pnpm --filter client size`, and set the `limit` a touch above it (~5–10% headroom). Record the before/after in the PR.
 
 ## React Compiler

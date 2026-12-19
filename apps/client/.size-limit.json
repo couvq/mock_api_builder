@@ -6,7 +6,7 @@
   },
   {
     "name": "json-edit-react (lazy response/schema editors)",
-    "path": "dist/assets/constants-*.js",
-    "limit": "17.5 kB"
+    "path": "dist/assets/json-editor-*.js",
+    "limit": "19.5 kB"
   }
 ]

@@ -17,4 +17,14 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ["@mock-api-builder/schema"],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Pin json-edit-react to a stable chunk name for the size-limit budget.
+        advancedChunks: {
+          groups: [{ name: "json-editor", test: /[\\/]json-edit-react[\\/]/ }],
+        },
+      },
+    },
+  },
 });
