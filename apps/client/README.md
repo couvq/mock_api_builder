@@ -17,7 +17,7 @@ Budgets live in [`.size-limit.json`](./.size-limit.json) — the entry chunk (in
 # Build first — size-limit measures dist/, it does not re-bundle.
 pnpm --filter client build
 pnpm --filter client size        # check each chunk against its budget
-pnpm --filter client size:why    # breakdown of what's in each chunk (when a budget trips)
+pnpm --filter client analyze     # interactive treemap of what's in each chunk (when a budget trips)
 ```
 
 Updating budgets:
