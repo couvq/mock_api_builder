@@ -40,3 +40,8 @@ jobs:
 
       # Everything builds.
       - run: pnpm build:apps
+
+      # Enforce the client bundle-size budget against the build above. The
+      # size table (per-chunk brotli sizes) lands in this job's log on both
+      # success and failure, so the diff-aware reviewer can read it too.
+      - run: pnpm --filter client size
