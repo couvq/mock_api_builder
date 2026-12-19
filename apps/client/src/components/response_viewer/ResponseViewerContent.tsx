@@ -7,6 +7,7 @@ import { MOCK_API_BASE_URL } from "../endpoint_viewer/constants";
 import { MockRequestError } from "../../api/mock_api";
 import { useEditor } from "../../context/Editor/EditorContext";
 import EmptyState from "../common/EmptyState";
+import { formatBytes, formatTime } from "../../utils/format";
 
 /**
  * Body of the response panel. Split into its own module so it (and json-edit-
@@ -89,7 +90,7 @@ const ResponseViewerContent = () => {
           color="success"
         />
         <Typography>
-          {response.timeMs} ms {response.sizeBytes} B
+          {formatTime(response.timeMs)} {formatBytes(response.sizeBytes)}
         </Typography>
       </Stack>
       <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
