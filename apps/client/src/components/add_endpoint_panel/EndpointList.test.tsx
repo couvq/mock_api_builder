@@ -27,7 +27,7 @@ describe("EndpointList", () => {
     expect(loadingSkeleton).toBeInTheDocument();
   });
 
-  it("should display error message when fetching endpoints fails", async () => {
+  it("should display an error state when fetching endpoints fails", async () => {
     const statusCode = 500;
     const statusText = "Internal Server Error";
     server.use(
@@ -38,10 +38,36 @@ describe("EndpointList", () => {
     );
     renderWithProviders(<EndpointList filter={""} />);
 
-    const errorMessage = await screen.findByText(
-      `Failed to fetch endpoints: ${statusCode} ${statusText}`,
+    expect(
+      await screen.findByText("An unexpected network error occurred."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Try again" }),
+    ).toBeInTheDocument();
+  });
+
+  it("should refetch endpoints when Try again is clicked", async () => {
+    server.use(
+      http.get(
+        "*/endpoint",
+        async () => new HttpResponse(null, { status: 500 }),
+      ),
     );
-    expect(errorMessage).toBeInTheDocument();
+    renderWithProviders(<EndpointList filter={""} />);
+
+    const tryAgain = await screen.findByRole("button", { name: "Try again" });
+
+    // Recover the endpoint, then retry: the list should replace the error.
+    server.resetHandlers();
+    await user.click(tryAgain);
+
+    const label = `${sampleEndpoint.method} /${sampleEndpoint.path}`;
+    expect(
+      await screen.findByRole("button", { name: label }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("An unexpected network error occurred."),
+    ).not.toBeInTheDocument();
   });
 
   it("should open the delete confirmation modal when the delete button is clicked", async () => {

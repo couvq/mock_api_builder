@@ -1,5 +1,7 @@
 import type { EndpointConfig } from "@mock-api-builder/schema/dist/dto/endpoint/config";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import {
+  Button,
   List,
   ListItem,
   ListItemButton,
@@ -15,10 +17,10 @@ import {
   useEditorDispatch,
 } from "../../context/Editor/EditorContext";
 import { useEndpoints } from "../../hooks/endpoints";
+import { prefetch } from "../../utils/prefetch";
+import ConfirmDeletionModalSkeleton from "./ConfirmDeletionModalSkeleton";
 import DeleteEndpointBtn from "./DeleteEndpointBtn";
 import EditEndpointBtn from "./EditEndpointBtn";
-import ConfirmDeletionModalSkeleton from "./ConfirmDeletionModalSkeleton";
-import { prefetch } from "../../utils/prefetch";
 
 const ConfirmDeletionModal = lazy(() => import("./ConfirmDeletionModal"));
 
@@ -39,9 +41,29 @@ const LoadingSkeleton = () => (
   </Stack>
 );
 
+const ErrorFallback = ({ onRetry }: { onRetry: () => void }) => (
+  <Stack
+    direction="column"
+    spacing={2}
+    sx={{
+      marginTop: 2,
+    }}
+  >
+    <h3>An unexpected network error occurred.</h3>
+    <Button
+      variant="contained"
+      size="small"
+      startIcon={<RefreshIcon />}
+      onClick={onRetry}
+    >
+      Try again
+    </Button>
+  </Stack>
+);
+
 const EndpointList = ({ filter }: { filter: string }) => {
   const { activeEndpointId } = useEditor();
-  const { isPending, isError, data, error } = useEndpoints();
+  const { isPending, isError, data, refetch } = useEndpoints();
   const dispatch = useEditorDispatch();
   // The delete confirmation modal is rendered once, outside the list rows, so
   // its events never bubble through the React tree into a ListItemButton.
@@ -66,7 +88,7 @@ const EndpointList = ({ filter }: { filter: string }) => {
   const closeDeleteModal = () => setIsDeleteModalOpen(false);
 
   if (isPending) return <LoadingSkeleton />;
-  if (isError) return error.message;
+  if (isError) return <ErrorFallback onRetry={refetch} />;
 
   return (
     <>
