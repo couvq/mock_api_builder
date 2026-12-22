@@ -4,7 +4,7 @@ import {
   EndpointConfig,
   type MockSchemaType,
 } from "@mock-api-builder/schema";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FormContainer } from "react-hook-form-mui";
 import { Link } from "react-router";
@@ -24,29 +24,31 @@ const Form = () => {
   const toast = useToast();
   const queryClient = useQueryClient();
 
-  const handleCreate = async (formData: {
-    method: EndpointConfig["method"];
-    path: EndpointConfig["path"];
-  }) => {
-    const payload: Omit<EndpointConfig, "id"> = {
-      method: formData.method,
-      path: formData.path,
-      statusCode,
-      delay,
-      responseSchema,
-    };
-
-    try {
-      const newEndpoint = await createEndpoint(payload);
+  const createEndpointMutation = useMutation({
+    mutationFn: createEndpoint,
+    meta: { skipGlobalErrorToast: true },
+    onSuccess: (newEndpoint) => {
       // Refresh the dashboard's endpoint list so the new endpoint shows up
       // without relying on a refetch-on-remount.
       queryClient.invalidateQueries({ queryKey: ["endpoints"] });
       toast.success(
         `Endpoint ${newEndpoint.method} /${newEndpoint.path} created successfully!`,
       );
-    } catch {
-      toast.error("Failed to create endpoint. Please try again.");
-    }
+    },
+    onError: () => toast.error("Failed to create endpoint. Please try again."),
+  });
+
+  const handleCreate = (formData: {
+    method: EndpointConfig["method"];
+    path: EndpointConfig["path"];
+  }) => {
+    createEndpointMutation.mutate({
+      method: formData.method,
+      path: formData.path,
+      statusCode,
+      delay,
+      responseSchema,
+    });
   };
 
   return (
@@ -79,7 +81,11 @@ const Form = () => {
           <Button component={Link} to="/dashboard">
             Cancel
           </Button>
-          <Button type="submit" variant="contained">
+          <Button
+            type="submit"
+            variant="contained"
+            loading={createEndpointMutation.isPending}
+          >
             Create endpoint
           </Button>
         </Stack>

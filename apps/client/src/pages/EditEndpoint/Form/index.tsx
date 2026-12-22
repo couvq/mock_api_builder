@@ -30,6 +30,7 @@ const Form = ({ endpoint }: FormProps) => {
 
   const updateEndpointMutation = useMutation({
     mutationFn: updateEndpoint,
+    meta: { skipGlobalErrorToast: true },
     onSuccess: (updatedEndpoint) => {
       queryClient.invalidateQueries({ queryKey: ["endpoints"] });
       // Keep the dashboard's inline editor in sync. Its draft is a copy taken
