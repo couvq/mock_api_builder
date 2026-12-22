@@ -10,7 +10,7 @@ import { FormContainer } from "react-hook-form-mui";
 import { Link } from "react-router";
 import EndpointFields from "../../../components/common/endpoint_fields";
 import ResponseSchemaEditor from "../../../components/common/response_schema_editor";
-import { createEndpoint } from "../../../api/endpoint";
+import { createEndpoint, CreateEndpointError } from "../../../api/endpoint";
 import { useToast } from "../../../hooks/toast";
 
 const DEFAULT_RESPONSE_SCHEMA: MockSchemaType = {};
@@ -35,7 +35,13 @@ const Form = () => {
         `Endpoint ${newEndpoint.method} /${newEndpoint.path} created successfully!`,
       );
     },
-    onError: () => toast.error("Failed to create endpoint. Please try again."),
+    onError: (error) => {
+      if (error instanceof CreateEndpointError && error.status === 409) {
+        toast.error("An endpoint with this method and path already exists.");
+        return;
+      }
+      toast.error("Failed to create endpoint. Please try again.");
+    },
   });
 
   const handleCreate = (formData: {

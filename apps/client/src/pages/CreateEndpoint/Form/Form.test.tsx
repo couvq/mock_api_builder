@@ -99,6 +99,26 @@ describe("Form", () => {
     ).toBeInTheDocument();
   });
 
+  it("should show a conflict message when the endpoint already exists", async () => {
+    server.use(
+      http.post(
+        "*/endpoint",
+        async () =>
+          new HttpResponse(null, { status: 409, statusText: "Conflict" }),
+      ),
+    );
+    renderWithProviders(<Form />);
+
+    await user.type(screen.getByLabelText(/path/i), "friend");
+    await user.click(screen.getByRole("button", { name: /Create endpoint/i }));
+
+    expect(
+      await screen.findByText(
+        /An endpoint with this method and path already exists./i,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("can toggle between tree and json view modes", async () => {
     renderWithProviders(<Form />);
 
