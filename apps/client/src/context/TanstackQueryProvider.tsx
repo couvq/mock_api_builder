@@ -19,7 +19,10 @@ export const createQueryClient = () =>
       },
     }),
     mutationCache: new MutationCache({
-      onError: (error) => {
+      onError: (error, _variables, _onMutateResult, mutation) => {
+        // A mutation can opt out of the global error toast via meta when it
+        // surfaces its own error UI (e.g. serve-mock → response panel).
+        if (mutation.meta?.skipGlobalErrorToast === true) return;
         enqueueSnackbar(error.message, { variant: "error" });
       },
     }),

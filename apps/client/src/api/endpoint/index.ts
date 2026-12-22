@@ -28,6 +28,18 @@ export const getEndpointById = async (
   return (await response.json()) as EndpointConfig;
 };
 
+export class UpdateEndpointError extends Error {
+  readonly status: number;
+  readonly statusText: string;
+
+  constructor(status: number, statusText: string) {
+    super(`An error occurred while updating endpoint: ${status} ${statusText}`);
+    this.name = "UpdateEndpointError";
+    this.status = status;
+    this.statusText = statusText;
+  }
+}
+
 export const updateEndpoint = async (
   newEndpointConfiguration: EndpointConfig,
 ): Promise<EndpointConfig> => {
@@ -40,13 +52,23 @@ export const updateEndpoint = async (
   });
 
   if (!response.ok) {
-    throw new Error(
-      `An error occurred while updating endpoint: ${response.status} ${response.statusText}`,
-    );
+    throw new UpdateEndpointError(response.status, response.statusText);
   }
 
   return (await response.json()) as EndpointConfig;
 };
+
+export class CreateEndpointError extends Error {
+  readonly status: number;
+  readonly statusText: string;
+
+  constructor(status: number, statusText: string) {
+    super(`An error occurred while creating endpoint: ${status} ${statusText}`);
+    this.name = "CreateEndpointError";
+    this.status = status;
+    this.statusText = statusText;
+  }
+}
 
 export const createEndpoint = async (
   newEndpointConfiguration: Omit<EndpointConfig, "id">,
@@ -60,9 +82,7 @@ export const createEndpoint = async (
   });
 
   if (!response.ok) {
-    throw new Error(
-      `An error occurred while creating endpoint: ${response.status} ${response.statusText}`,
-    );
+    throw new CreateEndpointError(response.status, response.statusText);
   }
 
   return (await response.json()) as EndpointConfig;

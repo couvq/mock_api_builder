@@ -36,4 +36,17 @@ describe("createQueryClient", () => {
       variant: "error",
     });
   });
+
+  it("does not enqueue a snackbar when the mutation opts out via meta", async () => {
+    const client = createQueryClient();
+    const observer = new MutationObserver(client, {
+      mutationFn: () => Promise.reject(new Error("silent boom")),
+      retry: false,
+      meta: { skipGlobalErrorToast: true },
+    });
+
+    await observer.mutate().catch(() => {});
+
+    expect(enqueueSnackbar).not.toHaveBeenCalled();
+  });
 });

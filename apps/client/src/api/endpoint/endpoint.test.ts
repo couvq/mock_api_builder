@@ -1,8 +1,12 @@
+import type { EndpointConfig } from "@mock-api-builder/schema";
 import { http, HttpResponse } from "msw";
 import {
+  CreateEndpointError,
+  createEndpoint,
   deleteEndpoint,
   getAllEndpoints,
   getEndpointById,
+  UpdateEndpointError,
   updateEndpoint,
 } from ".";
 import { sampleEndpoint, server } from "../../test/server";
@@ -58,9 +62,9 @@ describe("endpoint api tests", () => {
       expect(result).toEqual(sampleEndpoint);
     });
 
-    it("should throw an error if the response is not ok", async () => {
-      const statusCode = 500;
-      const statusText = "Internal Server Error";
+    it("should throw an UpdateEndpointError carrying the status if the response is not ok", async () => {
+      const statusCode = 400;
+      const statusText = "Bad Request";
       server.use(
         http.put(
           "*/endpoint",
@@ -68,8 +72,50 @@ describe("endpoint api tests", () => {
             new HttpResponse(null, { status: statusCode, statusText }),
         ),
       );
-      await expect(updateEndpoint(sampleEndpoint)).rejects.toThrow(
-        `An error occurred while updating endpoint: ${statusCode} ${statusText}`,
+
+      await expect(updateEndpoint(sampleEndpoint)).rejects.toMatchObject({
+        name: "UpdateEndpointError",
+        status: statusCode,
+        statusText,
+      });
+      await expect(updateEndpoint(sampleEndpoint)).rejects.toBeInstanceOf(
+        UpdateEndpointError,
+      );
+    });
+  });
+
+  describe("createEndpoint", () => {
+    const createPayload: Omit<EndpointConfig, "id"> = {
+      method: sampleEndpoint.method,
+      path: sampleEndpoint.path,
+      statusCode: sampleEndpoint.statusCode,
+      delay: sampleEndpoint.delay,
+      responseSchema: sampleEndpoint.responseSchema,
+    };
+
+    it("should create an endpoint successfully", async () => {
+      const result = await createEndpoint(createPayload);
+      expect(result).toEqual(createPayload);
+    });
+
+    it("should throw a CreateEndpointError carrying the status when the endpoint already exists", async () => {
+      const statusCode = 409;
+      const statusText = "Conflict";
+      server.use(
+        http.post(
+          "*/endpoint",
+          async () =>
+            new HttpResponse(null, { status: statusCode, statusText }),
+        ),
+      );
+
+      await expect(createEndpoint(createPayload)).rejects.toMatchObject({
+        name: "CreateEndpointError",
+        status: statusCode,
+        statusText,
+      });
+      await expect(createEndpoint(createPayload)).rejects.toBeInstanceOf(
+        CreateEndpointError,
       );
     });
   });

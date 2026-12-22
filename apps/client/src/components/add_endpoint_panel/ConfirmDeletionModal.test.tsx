@@ -20,9 +20,10 @@ const endpointLabel = `${endpoint.method} /${endpoint.path}`;
 const user = userEvent.setup();
 
 describe("ConfirmDeletionModal", () => {
-  it("should be able to confirm deletion", async () => {
+  it("should be able to confirm deletion and close on success", async () => {
+    const onClose = vi.fn();
     renderWithProviders(
-      <ConfirmDeletionModal isOpen endpoint={endpoint} onClose={() => {}} />,
+      <ConfirmDeletionModal isOpen endpoint={endpoint} onClose={onClose} />,
     );
 
     const confirmationInput = screen.getByRole("textbox");
@@ -34,6 +35,7 @@ describe("ConfirmDeletionModal", () => {
     expect(
       await screen.findByText("Endpoint deleted successfully."),
     ).toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("should show a validation error when the confirmation input does not match", async () => {
@@ -55,7 +57,7 @@ describe("ConfirmDeletionModal", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("should show an error message if deletion fails", async () => {
+  it("should show an error message and stay open if deletion fails", async () => {
     server.use(
       http.delete(
         "*/endpoint/:id",
@@ -66,8 +68,9 @@ describe("ConfirmDeletionModal", () => {
           }),
       ),
     );
+    const onClose = vi.fn();
     renderWithProviders(
-      <ConfirmDeletionModal isOpen endpoint={endpoint} onClose={() => {}} />,
+      <ConfirmDeletionModal isOpen endpoint={endpoint} onClose={onClose} />,
     );
 
     const confirmationInput = screen.getByRole("textbox");
@@ -77,8 +80,9 @@ describe("ConfirmDeletionModal", () => {
     await user.click(confirmButton);
 
     expect(
-      await screen.findByText("Failed to delete endpoint."),
+      await screen.findByText("Failed to delete endpoint. Please try again."),
     ).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("should copy the endpoint label to the clipboard", async () => {

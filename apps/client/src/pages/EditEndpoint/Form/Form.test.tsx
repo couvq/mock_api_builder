@@ -145,4 +145,23 @@ describe("EditEndpoint Form", () => {
       await screen.findByText(/Failed to update endpoint. Please try again./i),
     ).toBeInTheDocument();
   });
+
+  it("shows an invalid-configuration message on a 400 response", async () => {
+    server.use(
+      http.put(
+        "*/endpoint",
+        async () =>
+          new HttpResponse(null, { status: 400, statusText: "Bad Request" }),
+      ),
+    );
+    renderWithProviders(<Form endpoint={sampleEndpoint} />);
+
+    await user.click(screen.getByRole("button", { name: /Save changes/i }));
+
+    expect(
+      await screen.findByText(
+        /The endpoint configuration is invalid. Please check your inputs./i,
+      ),
+    ).toBeInTheDocument();
+  });
 });

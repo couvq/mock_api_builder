@@ -23,6 +23,9 @@ const MockRequestContext = createContext<
 const MockRequestProvider = ({ children }: MockRequestProviderProps) => {
   const serveMockRequestMutation = useMutation({
     mutationFn: serveMockRequest,
+    // A failed mock send already surfaces in the response panel, so opt out of
+    // the global error toast (see TanstackQueryProvider) to avoid a duplicate.
+    meta: { skipGlobalErrorToast: true },
   });
 
   return (
