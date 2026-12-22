@@ -80,20 +80,28 @@ const LoadingSkeleton = () => (
   </List>
 );
 
-const ErrorFallback = ({ onRetry }: { onRetry: () => void }) => (
+const ErrorFallback = ({
+  onRetry,
+  isRetrying,
+}: {
+  onRetry: () => void;
+  isRetrying: boolean;
+}) => (
   <Stack
+    role="alert"
     direction="column"
     spacing={2}
     sx={{
       marginTop: 2,
     }}
   >
-    <h3>An unexpected network error occurred.</h3>
+    <Typography>An unexpected error occurred.</Typography>
     <Button
       variant="contained"
       size="small"
       startIcon={<RefreshIcon />}
       onClick={onRetry}
+      loading={isRetrying}
     >
       Try again
     </Button>
@@ -102,8 +110,7 @@ const ErrorFallback = ({ onRetry }: { onRetry: () => void }) => (
 
 const EndpointList = ({ filter }: { filter: string }) => {
   const { activeEndpointId } = useEditor();
-  const { isPending, isError, data, refetch, isRefetching, isRefetchError } =
-    useEndpoints();
+  const { isPending, isFetching, isError, data, refetch } = useEndpoints();
   const dispatch = useEditorDispatch();
   // The delete confirmation modal is rendered once, outside the list rows, so
   // its events never bubble through the React tree into a ListItemButton.
@@ -127,8 +134,9 @@ const EndpointList = ({ filter }: { filter: string }) => {
 
   const closeDeleteModal = () => setIsDeleteModalOpen(false);
 
-  if (isPending || isRefetching) return <LoadingSkeleton />;
-  if (isError || isRefetchError) return <ErrorFallback onRetry={refetch} />;
+  if (isPending) return <LoadingSkeleton />;
+  if (isError)
+    return <ErrorFallback onRetry={() => refetch()} isRetrying={isFetching} />;
 
   return (
     <>

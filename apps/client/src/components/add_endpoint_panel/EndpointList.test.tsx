@@ -39,7 +39,7 @@ describe("EndpointList", () => {
     renderWithProviders(<EndpointList filter={""} />);
 
     expect(
-      await screen.findByText("An unexpected network error occurred."),
+      await screen.findByText("An unexpected error occurred."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Try again" }),
@@ -66,7 +66,7 @@ describe("EndpointList", () => {
       await screen.findByRole("button", { name: label }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText("An unexpected network error occurred."),
+      screen.queryByText("An unexpected error occurred."),
     ).not.toBeInTheDocument();
   });
 
