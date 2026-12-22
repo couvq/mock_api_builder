@@ -34,16 +34,15 @@ const ConfirmDeletionModal = ({
   const queryClient = useQueryClient();
   const deleteEndpointMutation = useMutation({
     mutationFn: deleteEndpoint,
+    meta: { skipGlobalErrorToast: true },
     onSuccess: (_data, endpointId) => {
       dispatch({ type: "DELETE_ENDPOINT", endpointId });
       queryClient.invalidateQueries({ queryKey: ["endpoints"] });
+      onClose();
       toast.success("Endpoint deleted successfully.");
     },
     onError: () => {
-      toast.error("Failed to delete endpoint.");
-    },
-    onSettled: () => {
-      onClose();
+      toast.error("Failed to delete endpoint. Please try again.");
     },
   });
 
