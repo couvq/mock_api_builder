@@ -36,9 +36,17 @@ const Form = () => {
       );
     },
     onError: (error) => {
-      if (error instanceof CreateEndpointError && error.status === 409) {
-        toast.error("An endpoint with this method and path already exists.");
-        return;
+      if (error instanceof CreateEndpointError) {
+        if (error.status === 409) {
+          toast.error("An endpoint with this method and path already exists.");
+          return;
+        }
+        if (error.status === 400) {
+          toast.error(
+            "The endpoint configuration is invalid. Please check your inputs.",
+          );
+          return;
+        }
       }
       toast.error("Failed to create endpoint. Please try again.");
     },

@@ -119,6 +119,26 @@ describe("Form", () => {
     ).toBeInTheDocument();
   });
 
+  it("should show an invalid-configuration message on a 400 response", async () => {
+    server.use(
+      http.post(
+        "*/endpoint",
+        async () =>
+          new HttpResponse(null, { status: 400, statusText: "Bad Request" }),
+      ),
+    );
+    renderWithProviders(<Form />);
+
+    await user.type(screen.getByLabelText(/path/i), "friend");
+    await user.click(screen.getByRole("button", { name: /Create endpoint/i }));
+
+    expect(
+      await screen.findByText(
+        /The endpoint configuration is invalid. Please check your inputs./i,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("can toggle between tree and json view modes", async () => {
     renderWithProviders(<Form />);
 

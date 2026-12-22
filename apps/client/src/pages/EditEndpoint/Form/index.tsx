@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FormContainer } from "react-hook-form-mui";
 import { Link } from "react-router";
-import { updateEndpoint } from "../../../api/endpoint";
+import { updateEndpoint, UpdateEndpointError } from "../../../api/endpoint";
 import EndpointFields from "../../../components/common/endpoint_fields";
 import ResponseSchemaEditor from "../../../components/common/response_schema_editor";
 import {
@@ -43,7 +43,15 @@ const Form = ({ endpoint }: FormProps) => {
         `Endpoint ${updatedEndpoint.method} /${updatedEndpoint.path} updated successfully!`,
       );
     },
-    onError: () => toast.error("Failed to update endpoint. Please try again."),
+    onError: (error) => {
+      if (error instanceof UpdateEndpointError && error.status === 400) {
+        toast.error(
+          "The endpoint configuration is invalid. Please check your inputs.",
+        );
+        return;
+      }
+      toast.error("Failed to update endpoint. Please try again.");
+    },
   });
 
   const handleSave = (formData: {

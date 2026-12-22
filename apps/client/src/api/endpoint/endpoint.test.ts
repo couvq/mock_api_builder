@@ -6,6 +6,7 @@ import {
   deleteEndpoint,
   getAllEndpoints,
   getEndpointById,
+  UpdateEndpointError,
   updateEndpoint,
 } from ".";
 import { sampleEndpoint, server } from "../../test/server";
@@ -61,9 +62,9 @@ describe("endpoint api tests", () => {
       expect(result).toEqual(sampleEndpoint);
     });
 
-    it("should throw an error if the response is not ok", async () => {
-      const statusCode = 500;
-      const statusText = "Internal Server Error";
+    it("should throw an UpdateEndpointError carrying the status if the response is not ok", async () => {
+      const statusCode = 400;
+      const statusText = "Bad Request";
       server.use(
         http.put(
           "*/endpoint",
@@ -71,8 +72,14 @@ describe("endpoint api tests", () => {
             new HttpResponse(null, { status: statusCode, statusText }),
         ),
       );
-      await expect(updateEndpoint(sampleEndpoint)).rejects.toThrow(
-        `An error occurred while updating endpoint: ${statusCode} ${statusText}`,
+
+      await expect(updateEndpoint(sampleEndpoint)).rejects.toMatchObject({
+        name: "UpdateEndpointError",
+        status: statusCode,
+        statusText,
+      });
+      await expect(updateEndpoint(sampleEndpoint)).rejects.toBeInstanceOf(
+        UpdateEndpointError,
       );
     });
   });
